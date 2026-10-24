@@ -4,6 +4,7 @@
 #include <stdlib.h>
 
 #include "game_state.h"
+#include "pathfinding.h"
 
 void test_game_state_init(void)
 {

@@ -12,6 +12,7 @@ set(CMAKE_C_EXTENSIONS OFF)
 add_library(game_core STATIC
     src/room.c
     src/game_state.c
+    src/pathfinding.c
 )
 
 target_include_directories(game_core

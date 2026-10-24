@@ -8,7 +8,6 @@
 // Board dimensions
 #define BOARD_WIDTH 16
 #define BOARD_HEIGHT 16
-#define MAX_PATH_LENGTH (BOARD_WIDTH * BOARD_HEIGHT)
 
 // Game rules
 #define TEAM_SIZE 3
@@ -39,12 +38,6 @@ typedef struct
     int x;
     int y;
 } Position;
-
-typedef struct
-{
-    Position positions[MAX_PATH_LENGTH];
-    int length;
-} BoardPath;
 
 typedef struct
 {
@@ -117,8 +110,5 @@ bool game_place_character(GameState *game, int player_index, int character_index
 bool character_get_stats(CharacterType type, CharacterStats *out_stats);
 bool game_start_match(GameState *game, int starting_player);
 bool game_end_turn(GameState *game);
-bool board_find_path(const GameState *game, Position start, Position destination, int max_distance);
-void board_get_reachable_tiles(const GameState *game, Position start, int max_distance, bool reachable[BOARD_HEIGHT][BOARD_WIDTH]);
-bool board_get_shortest_path(const GameState *game, Position start, Position destination, int max_distance, BoardPath *out_path);
 
 #endif

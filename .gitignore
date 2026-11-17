@@ -36,6 +36,7 @@ Desktop.ini
 *.tmp
 *.swp
 *~
+*.pdf
 
 # Secrets and environment files
 .env

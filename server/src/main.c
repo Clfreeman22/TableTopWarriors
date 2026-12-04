@@ -1,43 +1,108 @@
-#include <stdio.h>
-#include "room.h"
+
+#include "csapp.h"
+#include "session.h"
+#include <inttypes.h>
+
+#define SERVER_PORT "5000"
+
+static SessionManager session_manager;
+
+static pthread_mutex_t session_mutex = PTHREAD_MUTEX_INITIALIZER;
+
+static void *handle_client(void *arg)
+{
+    int connfd = *(int *)arg;
+    free(arg);
+
+    Pthread_detach(pthread_self());
+
+    rio_t rio;
+    char buffer[MAXLINE];
+    ssize_t n;
+
+    Rio_readinitb(&rio, connfd);
+
+    printf("Client connected (fd=%d)\n", connfd);
+
+    while ((n = rio_readlineb(&rio, buffer, MAXLINE)) > 0)
+    {
+        printf("Client %d: %s", connfd, buffer);
+
+        const char *response = "Message received\n";
+
+        if (rio_writen(connfd, (void *)response,
+                       strlen(response)) < 0)
+        {
+            break;
+        }
+    }
+
+    printf("Client disconnected (fd=%d)\n", connfd);
+
+    close(connfd);
+
+    return NULL;
+}
 
 int main(void)
 {
-    RoomManager manager;
-    room_manager_init(&manager);
+    int listenfd;
+    int *connfd;
+    socklen_t clientlen;
+    struct sockaddr_storage clientaddr;
+    pthread_t tid;
 
-    Room *room1 = room_create(&manager, 101);
-    Room *room2 = room_create(&manager, 102);
-    Room *room3 = room_create(&manager, 103);
+    // Prevent a disconnected client from terminating the server.
+    Signal(SIGPIPE, SIG_IGN);
 
-    if (room1 == NULL || room2 == NULL || room3 == NULL)
+    session_manager_init(&session_manager);
+
+    listenfd = Open_listenfd(SERVER_PORT);
+
+    printf("TableTopWarriors server listening on port %s\n",
+           SERVER_PORT);
+
+    while (1)
     {
-        printf("Failed to create rooms!\n");
-        return 1;
+        clientlen = sizeof(clientaddr);
+
+        connfd = malloc(sizeof(int));
+
+        if (connfd == NULL)
+        {
+            perror("malloc");
+            break;
+        }
+
+        *connfd = accept(listenfd,
+                         (struct sockaddr *)&clientaddr,
+                         &clientlen);
+
+        if (*connfd < 0)
+        {
+            free(connfd);
+
+            if (errno == EINTR)
+                continue;
+
+            perror("accept");
+            break;
+        }
+
+        int rc = pthread_create(&tid, NULL,
+                                handle_client, connfd);
+
+        if (rc != 0)
+        {
+            fprintf(stderr, "pthread_create: %s\n",
+                    strerror(rc));
+
+            close(*connfd);
+            free(connfd);
+        }
     }
 
-    printf("Initial rooms: %zu\n", manager.room_count);
+    close(listenfd);
 
-    // Destroy the second room.
-    bool destroyed = room_destroy(&manager, room2->code);
-
-    printf("Room destroyed: %s\n", destroyed ? "Yes" : "No");
-    printf("Remaining rooms: %zu\n", manager.room_count);
-
-    // Check that the destroyed room cannot be found.
-    Room *found = room_find(&manager, "000001");
-
-    printf("Deleted room found: %s\n", found ? "Yes" : "No");
-
-    // Create another room to test slot reuse.
-    Room *room4 = room_create(&manager, 104);
-
-    if (room4 != NULL)
-    {
-        printf("New room code: %s\n", room4->code);
-    }
-
-    printf("Final room count: %zu\n", manager.room_count);
-
-    return 0;
+    return EXIT_FAILURE;
 }

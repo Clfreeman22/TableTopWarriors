@@ -13,6 +13,7 @@ add_library(game_core STATIC
     src/room.c
     src/game_state.c
     src/pathfinding.c
+    src/combat.c
 )
 
 target_include_directories(game_core
@@ -56,4 +57,15 @@ target_link_libraries(test_game_state PRIVATE game_core)
 add_test(
     NAME game_state_tests
     COMMAND test_game_state
+)
+
+add_executable(test_combat
+    tests/test_combat.c
+)
+
+target_link_libraries(test_combat PRIVATE game_core)
+
+add_test(
+    NAME combat_tests
+    COMMAND test_combat
 )

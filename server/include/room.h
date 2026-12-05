@@ -56,4 +56,6 @@ bool room_select_team(Room *room, uint64_t session_id, const CharacterType team[
 
 int room_get_player_index(const Room *room, uint64_t session_id);
 
+Room *room_find_by_player(RoomManager *manager, uint64_t session_id);
+
 #endif

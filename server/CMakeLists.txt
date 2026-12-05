@@ -31,7 +31,9 @@ target_compile_options(game_core PRIVATE
 
 add_executable(game_server
     src/main.c
+    src/command_handler.c
 )
+
 # CS:APP networking library
 add_library(csapp STATIC
     src/csapp.c

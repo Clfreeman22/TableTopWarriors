@@ -28,6 +28,9 @@ bool room_destroy(RoomManager *manager, const char *code);
 bool room_leave(RoomManager *manager, Room *room, uint64_t session_id);
 bool room_disconnect(RoomManager *manager, Room *room, uint64_t session_id);
 bool room_reconnect(RoomManager *manager, Room *room, uint64_t session_id);
+Room *room_find_by_player(RoomManager *manager, uint64_t session_id);
+static bool room_is_active(const RoomManager *manager, const Room *room);
+
 
 static bool secure_random_byte(unsigned char *byte)
 {
@@ -143,6 +146,31 @@ int room_get_player_index(const Room *room, uint64_t session_id)
     return -1;
 }
 
+Room *room_find_by_player(RoomManager *manager, uint64_t session_id)
+{
+    if (manager == NULL || session_id == 0)
+    {
+        return NULL;
+    }
+
+    for (size_t i = 0; i < MAX_ROOMS; i++)
+    {
+        if (!manager->occupied[i])
+        {
+            continue;
+        }
+
+        Room *room = &manager->rooms[i];
+
+        if (room_get_player_index(room, session_id) != -1)
+        {
+            return room;
+        }
+    }
+
+    return NULL;
+}
+
 Room *room_create(RoomManager *manager, uint64_t host_session_id)
 {
     if(manager == NULL || host_session_id == 0)
@@ -222,6 +250,24 @@ Room *room_create(RoomManager *manager, uint64_t host_session_id)
     return NULL;
 } 
 
+static bool room_is_active(const RoomManager *manager, const Room *room)
+{
+    if (manager == NULL || room == NULL)
+    {
+        return false;
+    }
+
+    for (size_t i = 0; i < MAX_ROOMS; i++)
+    {
+        if (manager->occupied[i] && room == &manager->rooms[i])
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 bool room_join(RoomManager *manager, Room *room, uint64_t guest_session_id)
 {   
     
@@ -231,18 +277,7 @@ bool room_join(RoomManager *manager, Room *room, uint64_t guest_session_id)
     }
 
     // Check if room exists and is occupied 
-    bool room_exists = false;
-
-    for (size_t i=0; i<MAX_ROOMS; i++)
-    {
-        if (manager->occupied[i] && room == &manager->rooms[i])
-        {
-            room_exists = true;
-            break;
-        }
-    }
-
-    if (!room_exists)
+    if (!room_is_active(manager, room))
     {
         return false;
     }
@@ -414,18 +449,7 @@ bool room_leave(RoomManager *manager, Room *room, uint64_t session_id)
     }
 
     // Verify the room is active.
-    bool room_exists = false;
-
-    for (size_t i = 0; i < MAX_ROOMS; i++)
-    {
-        if (manager->occupied[i] && room == &manager->rooms[i])
-        {
-            room_exists = true;
-            break;
-        }
-    }
-
-    if (!room_exists)
+    if (!room_is_active(manager, room))
     {
         return false;
     }
@@ -495,18 +519,7 @@ bool room_disconnect(RoomManager *manager, Room *room, uint64_t session_id)
     }
 
     // Verify that the room belongs to this manager and is active.
-    bool room_exists = false;
-
-    for (size_t i = 0; i < MAX_ROOMS; i++)
-    {
-        if (manager->occupied[i] && room == &manager->rooms[i])
-        {
-            room_exists = true;
-            break;
-        }
-    }
-
-    if (!room_exists)
+    if (!room_is_active(manager, room))
     {
         return false;
     }
@@ -533,18 +546,7 @@ bool room_reconnect(RoomManager *manager, Room *room, uint64_t session_id)
     }
 
     // Verify that the room belongs to this manager and is active.
-    bool room_exists = false;
-
-    for (size_t i = 0; i < MAX_ROOMS; i++)
-    {
-        if (manager->occupied[i] && room == &manager->rooms[i])
-        {
-            room_exists = true;
-            break;
-        }
-    }
-
-    if (!room_exists)
+    if (!room_is_active(manager, room))
     {
         return false;
     }

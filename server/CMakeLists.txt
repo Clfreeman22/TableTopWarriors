@@ -15,6 +15,7 @@ add_library(game_core STATIC
     src/pathfinding.c
     src/combat.c
     src/session.c
+    src/protocol.c
 )
 
 target_include_directories(game_core
@@ -99,4 +100,15 @@ target_link_libraries(test_session PRIVATE game_core)
 add_test(
     NAME session_tests
     COMMAND test_session
+)
+
+add_executable(test_protocol
+    tests/test_protocol.c
+)
+
+target_link_libraries(test_protocol PRIVATE game_core)
+
+add_test(
+    NAME protocol_tests
+    COMMAND test_protocol
 )

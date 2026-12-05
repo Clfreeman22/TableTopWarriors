@@ -1,13 +1,144 @@
 
 #include "csapp.h"
 #include "session.h"
+#include "protocol.h"
+#include "room.h"
 #include <inttypes.h>
 
 #define SERVER_PORT "5000"
 
 static SessionManager session_manager;
-
 static pthread_mutex_t session_mutex = PTHREAD_MUTEX_INITIALIZER;
+
+static RoomManager room_manager;
+static pthread_mutex_t room_mutex = PTHREAD_MUTEX_INITIALIZER;
+
+static Room *find_player_room(uint64_t session_id)
+{
+    for (int i = 0; i < MAX_ROOMS; i++)
+    {
+        if (!room_manager.occupied[i])
+            continue;
+
+        Room *room = &room_manager.rooms[i];
+
+        for (int j = 0; j < PLAYERS_PER_ROOM; j++)
+        {
+            if (room->players[j].session_id == session_id)
+                return room;
+        }
+    }
+
+    return NULL;
+}
+
+
+static bool handle_command(int connfd, uint64_t session_id, const Command *command)
+{
+    const char *response;
+    char response_buffer[MAXLINE];
+
+    switch (command->type)
+    {
+        case CMD_CREATE_ROOM:
+        {
+            pthread_mutex_lock(&room_mutex);
+
+            Room *room = room_create(&room_manager, session_id);
+
+            if (room == NULL)
+            {
+                response = "ERROR ROOM_CREATION_FAILED\n";
+            }
+            else
+            {
+                snprintf(response_buffer,
+                         sizeof(response_buffer),
+                         "ROOM_CREATED %s\n",
+                         room->code);
+
+                response = response_buffer;
+            }
+
+            pthread_mutex_unlock(&room_mutex);
+            break;
+        }
+
+        case CMD_JOIN_ROOM:
+        {
+            pthread_mutex_lock(&room_mutex);
+
+            Room *room = room_find(&room_manager, command->arguments[0]);
+
+            if (room == NULL)
+            {
+                response = "ERROR ROOM_NOT_FOUND\n";
+            }
+            else if (!room_join(&room_manager, room, session_id))
+            {
+                response = "ERROR ROOM_JOIN_FAILED\n";
+            }
+            else
+            {
+                snprintf(response_buffer,
+                         sizeof(response_buffer),
+                         "ROOM_JOINED %s\n",
+                         room->code);
+
+                response = response_buffer;
+            }
+
+            pthread_mutex_unlock(&room_mutex);
+            break;
+        }
+
+        case CMD_LEAVE_ROOM:
+        {
+            pthread_mutex_lock(&room_mutex);
+
+            Room *room = find_player_room(session_id);
+
+            if (room == NULL)
+            {
+                response = "ERROR NOT_IN_ROOM\n";
+            }
+            else if (!room_leave(&room_manager, room, session_id))
+            {
+                response = "ERROR ROOM_LEAVE_FAILED\n";
+            }
+            else
+            {
+                response = "ROOM_LEFT\n";
+            }
+
+            pthread_mutex_unlock(&room_mutex);
+            break;
+        }
+
+        case CMD_PING:
+            response = "PONG\n";
+            break;
+
+        case CMD_QUIT:
+            response = "GOODBYE\n";
+
+            rio_writen(connfd, (void *)response, strlen(response));
+
+            return false;
+
+        default:
+            response = "ERROR NOT_IMPLEMENTED\n";
+            break;
+    }
+
+    if (rio_writen(connfd, (void *)response, strlen(response)) < 0)
+    {
+        return false;
+    }
+
+    return true;
+}
+
 
 
 static void *handle_client(void *arg)
@@ -42,41 +173,90 @@ static void *handle_client(void *arg)
 
     Rio_readinitb(&rio, connfd);
 
-    printf("Client connected (fd=%d, session=%" PRIu64 ")\n",
-           connfd, session_id);
+    printf("Client connected (fd=%d, session=%" PRIu64 ")\n", connfd, session_id);
 
     // Send the assigned session ID to the client.
     char welcome[MAXLINE];
 
-    snprintf(welcome, sizeof(welcome),
-             "SESSION %" PRIu64 "\n", session_id);
+    snprintf(welcome, sizeof(welcome), "SESSION %" PRIu64 "\n", session_id);
 
     if (rio_writen(connfd, welcome, strlen(welcome)) >= 0)
     {
+        
         while ((n = rio_readlineb(&rio, buffer, MAXLINE)) > 0)
         {
-            printf("Session %" PRIu64 ": %s",
-                   session_id, buffer);
+            printf("Session %" PRIu64 ": %s", session_id, buffer);
 
-            char response[] = "Message received\n";
+            Command command;
 
-            if (rio_writen(connfd, response,
-                           strlen(response)) < 0)
+            // Reject incomplete or oversized messages.
+            if (buffer[n - 1] != '\n')
             {
+                char response[] = "ERROR INVALID_MESSAGE\n";
+
+                rio_writen(connfd, response, strlen(response));
                 break;
             }
+
+            // Reject embedded null characters.
+            if (memchr(buffer, '\0', (size_t)n) != NULL)
+            {
+                char response[] = "ERROR INVALID_MESSAGE\n";
+
+                if (rio_writen(connfd, response, strlen(response)) < 0)
+                    break;
+
+                continue;
+            }
+
+            // Parse the incoming command.
+            if (!protocol_parse(buffer, &command))
+            {
+                char response[] = "ERROR INVALID_COMMAND\n";
+
+                if (rio_writen(connfd, response, strlen(response)) < 0)
+                    break;
+
+                continue;
+            }
+
+            // Validate the number of arguments.
+            if (!protocol_validate(&command))
+            {
+                char response[] = "ERROR INVALID_ARGUMENTS\n";
+
+                if (rio_writen(connfd, response, strlen(response)) < 0)           
+                    break;
+
+                continue;
+            }
+
+            // Execute the command.
+            if (!handle_command(connfd, session_id, &command))
+                break;
         }
+
     }
 
     // Remove the session when the client disconnects.
+    pthread_mutex_lock(&room_mutex);
+
+    Room *room = find_player_room(session_id);
+
+    if (room != NULL)
+    {
+        room_leave(&room_manager, room, session_id);
+    }
+
+    pthread_mutex_unlock(&room_mutex);
+
     pthread_mutex_lock(&session_mutex);
 
     session_destroy(&session_manager, session_id);
 
     pthread_mutex_unlock(&session_mutex);
 
-    printf("Client disconnected (session=%" PRIu64 ")\n",
-           session_id);
+    printf("Client disconnected (session=%" PRIu64 ")\n", session_id);
 
     close(connfd);
 
@@ -96,6 +276,7 @@ int main(void)
     Signal(SIGPIPE, SIG_IGN);
 
     session_manager_init(&session_manager);
+    room_manager_init(&room_manager);
 
     listenfd = Open_listenfd(SERVER_PORT);
 
@@ -114,9 +295,7 @@ int main(void)
             break;
         }
 
-        *connfd = accept(listenfd,
-                         (struct sockaddr *)&clientaddr,
-                         &clientlen);
+        *connfd = accept(listenfd, (struct sockaddr *)&clientaddr, &clientlen);
 
         if (*connfd < 0)
         {
@@ -129,13 +308,11 @@ int main(void)
             break;
         }
 
-        int rc = pthread_create(&tid, NULL,
-                                handle_client, connfd);
+        int rc = pthread_create(&tid, NULL, handle_client, connfd);
 
         if (rc != 0)
         {
-            fprintf(stderr, "pthread_create: %s\n",
-                    strerror(rc));
+            fprintf(stderr, "pthread_create: %s\n", strerror(rc));
 
             close(*connfd);
             free(connfd);

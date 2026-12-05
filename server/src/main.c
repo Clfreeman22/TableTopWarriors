@@ -9,6 +9,7 @@ static SessionManager session_manager;
 
 static pthread_mutex_t session_mutex = PTHREAD_MUTEX_INITIALIZER;
 
+
 static void *handle_client(void *arg)
 {
     int connfd = *(int *)arg;
@@ -19,30 +20,69 @@ static void *handle_client(void *arg)
     rio_t rio;
     char buffer[MAXLINE];
     ssize_t n;
+    uint64_t session_id;
+
+    // Create a new player session.
+    pthread_mutex_lock(&session_mutex);
+
+    session_id = session_create(&session_manager, connfd);
+
+    pthread_mutex_unlock(&session_mutex);
+
+    // Reject the connection if session creation failed.
+    if (session_id == 0)
+    {
+        char response[] = "ERROR SERVER_FULL\n";
+
+        rio_writen(connfd, response, strlen(response));
+
+        close(connfd);
+        return NULL;
+    }
 
     Rio_readinitb(&rio, connfd);
 
-    printf("Client connected (fd=%d)\n", connfd);
+    printf("Client connected (fd=%d, session=%" PRIu64 ")\n",
+           connfd, session_id);
 
-    while ((n = rio_readlineb(&rio, buffer, MAXLINE)) > 0)
+    // Send the assigned session ID to the client.
+    char welcome[MAXLINE];
+
+    snprintf(welcome, sizeof(welcome),
+             "SESSION %" PRIu64 "\n", session_id);
+
+    if (rio_writen(connfd, welcome, strlen(welcome)) >= 0)
     {
-        printf("Client %d: %s", connfd, buffer);
-
-        const char *response = "Message received\n";
-
-        if (rio_writen(connfd, (void *)response,
-                       strlen(response)) < 0)
+        while ((n = rio_readlineb(&rio, buffer, MAXLINE)) > 0)
         {
-            break;
+            printf("Session %" PRIu64 ": %s",
+                   session_id, buffer);
+
+            char response[] = "Message received\n";
+
+            if (rio_writen(connfd, response,
+                           strlen(response)) < 0)
+            {
+                break;
+            }
         }
     }
 
-    printf("Client disconnected (fd=%d)\n", connfd);
+    // Remove the session when the client disconnects.
+    pthread_mutex_lock(&session_mutex);
+
+    session_destroy(&session_manager, session_id);
+
+    pthread_mutex_unlock(&session_mutex);
+
+    printf("Client disconnected (session=%" PRIu64 ")\n",
+           session_id);
 
     close(connfd);
 
     return NULL;
 }
+
 
 int main(void)
 {

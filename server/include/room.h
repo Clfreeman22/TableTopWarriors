@@ -4,8 +4,9 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include "game_state.h"
 
-#define MAX_ROOMS 50
+#define MAX_ROOMS 25
 #define ROOM_CODE_LENGTH 6
 #define PLAYERS_PER_ROOM 2
 
@@ -26,6 +27,7 @@ typedef struct {
     RoomStatus status;
     PlayerSession players[PLAYERS_PER_ROOM];
     size_t player_count;
+    GameState game;
 } Room;
 
 typedef struct {

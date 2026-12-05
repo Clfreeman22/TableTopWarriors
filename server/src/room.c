@@ -130,7 +130,7 @@ Room *room_create(RoomManager *manager, uint64_t host_session_id)
         if (manager->occupied[i])
         {
             Room *existing = &manager->rooms[i];
-            for (size_t j=0; j<existing->player_count; j++)
+            for (size_t j=0; j<PLAYERS_PER_ROOM; j++)
             {
                 if(existing->players[j].session_id == host_session_id)
                 {
@@ -178,6 +178,11 @@ Room *room_create(RoomManager *manager, uint64_t host_session_id)
 
             manager->occupied[i] = true;
             manager->room_count++;
+            
+            game_state_init(&room->game);
+            board_generate_map(&room->game);
+
+            room->game.players[0].session_id = host_session_id;
 
             return room;
         }
@@ -217,7 +222,7 @@ bool room_join(RoomManager *manager, Room *room, uint64_t guest_session_id)
         if (manager->occupied[i])
         {
             Room *existing = &manager->rooms[i];
-            for (size_t j=0; j<existing->player_count; j++)
+            for (size_t j=0; j<PLAYERS_PER_ROOM; j++)
             {
                 if(existing->players[j].session_id == guest_session_id)
                 {
@@ -241,6 +246,7 @@ bool room_join(RoomManager *manager, Room *room, uint64_t guest_session_id)
 
     room->players[slot].session_id = guest_session_id;
     room->players[slot].connected = true;
+    room->game.players[slot].session_id = guest_session_id;
 
     room->player_count++;
 
@@ -282,6 +288,8 @@ bool room_destroy(RoomManager *manager, const char *code)
     return false;
 }
 
+
+
 bool room_leave(RoomManager *manager, Room *room, uint64_t session_id)
 {
     if (manager == NULL || room == NULL || session_id == 0)
@@ -289,7 +297,7 @@ bool room_leave(RoomManager *manager, Room *room, uint64_t session_id)
         return false;
     }
 
-    // Verify the room is active
+    // Verify the room is active.
     bool room_exists = false;
 
     for (size_t i = 0; i < MAX_ROOMS; i++)
@@ -306,9 +314,25 @@ bool room_leave(RoomManager *manager, Room *room, uint64_t session_id)
         return false;
     }
 
-    // Host is always player 0.
-    // Destroy room if host leaves
-    if (room->players[0].session_id == session_id)
+    // Find the departing player.
+    int player_index = -1;
+
+    for (size_t i = 0; i < PLAYERS_PER_ROOM; i++)
+    {
+        if (room->players[i].session_id == session_id)
+        {
+            player_index = (int)i;
+            break;
+        }
+    }
+
+    if (player_index == -1)
+    {
+        return false;
+    }
+
+    // Destroy the room if the last player leaves.
+    if (room->player_count == 1)
     {
         char code[ROOM_CODE_LENGTH + 1];
         memcpy(code, room->code, sizeof(code));
@@ -316,30 +340,47 @@ bool room_leave(RoomManager *manager, Room *room, uint64_t session_id)
         return room_destroy(manager, code);
     }
 
-    // Guest is player 1.
-    if (room->player_count == 2 &&
-        room->players[1].session_id == session_id)
-    {
-        // If the match is already playing, mark it finished.
-        if (room->status == ROOM_PLAYING)
-        {
-            room->status = ROOM_FINISHED;
-            room->players[1].connected = false;
-            return true;
-        }
+    int opponent_index = 1 - player_index;
 
-        // Otherwise remove the guest.
-        room->players[1].session_id = 0;
-        room->players[1].connected = false;
+    // If a match is active, the remaining player wins.
+    if (room->status == ROOM_PLAYING)
+    {
+        room->status = ROOM_FINISHED;
+        room->game.status = GAME_FINISHED;
+        room->game.winner = opponent_index;
+        room->game.current_player = -1;
+        room->game.action_points = 0;
+
+        room->players[player_index].session_id = 0;
+        room->players[player_index].connected = false;
+        room->game.players[player_index].session_id = 0;
 
         room->player_count = 1;
-        room->status = ROOM_WAITING;
 
         return true;
     }
 
-    return false;
+    // Move the remaining player into the host slot.
+    room->players[0] = room->players[opponent_index];
+
+    // Clear the guest slot.
+    room->players[1].session_id = 0;
+    room->players[1].connected = false;
+
+    room->player_count = 1;
+    room->status = ROOM_WAITING;
+
+    // Reset the game for the next match.
+    game_state_init(&room->game);
+    board_generate_map(&room->game);
+
+    room->game.players[0].session_id =
+        room->players[0].session_id;
+
+    return true;
 }
+
+
 
 bool room_disconnect(RoomManager *manager, Room *room, uint64_t session_id)
 {
@@ -366,7 +407,7 @@ bool room_disconnect(RoomManager *manager, Room *room, uint64_t session_id)
     }
 
     // Search for the player in this room.
-    for (size_t i = 0; i < room->player_count; i++)
+    for (size_t i = 0; i < PLAYERS_PER_ROOM; i++)
     {
         if (room->players[i].session_id == session_id)
         {
@@ -409,7 +450,7 @@ bool room_reconnect(RoomManager *manager, Room *room, uint64_t session_id)
     }
 
     // Search for the player in this room.
-    for (size_t i = 0; i < room->player_count; i++)
+    for (size_t i = 0; i < PLAYERS_PER_ROOM; i++)
     {
         if (room->players[i].session_id == session_id)
         {

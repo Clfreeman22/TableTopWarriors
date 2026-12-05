@@ -206,14 +206,7 @@ bool protocol_serialize_state(const Room *room, uint64_t session_id, char *buffe
     // Identify the requesting player.
     int player_index = -1;
 
-    for (int i = 0; i < PLAYERS_PER_ROOM; i++)
-    {
-        if (room->players[i].session_id == session_id)
-        {
-            player_index = i;
-            break;
-        }
-    }
+    int player_index = room_get_player_index(room, session_id);
 
     if (player_index == -1)
     {

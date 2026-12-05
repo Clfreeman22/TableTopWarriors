@@ -54,4 +54,6 @@ bool room_reconnect(RoomManager *manager, Room *room, uint64_t session_id);
 
 bool room_select_team(Room *room, uint64_t session_id, const CharacterType team[TEAM_SIZE]);
 
+int room_get_player_index(const Room *room, uint64_t session_id);
+
 #endif

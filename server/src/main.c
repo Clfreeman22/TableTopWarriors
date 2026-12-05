@@ -239,6 +239,51 @@ static bool handle_command(int connfd, uint64_t session_id, const Command *comma
 
             break;
         }
+        
+        case CMD_MOVE:
+        {
+            int character_index;
+            Position destination;
+
+            // Parse command arguments.
+            if (!parse_int(command->arguments[0], &character_index) ||
+                !parse_int(command->arguments[1], &destination.x) ||
+                !parse_int(command->arguments[2], &destination.y))
+            {
+                response = "ERROR INVALID_ARGUMENTS\n";
+                break;
+            }
+
+            pthread_mutex_lock(&room_mutex);
+
+            Room *room = find_player_room(session_id);
+
+            if (room == NULL)
+            {
+                response = "ERROR NOT_IN_ROOM\n";
+            }
+            else if (room->status != ROOM_PLAYING)
+            {
+                response = "ERROR MATCH_NOT_ACTIVE\n";
+            }
+            else
+            {
+                int player_index = room_get_player_index(room, session_id);
+
+                if (game_move_character(&room->game, player_index, character_index, destination))
+                {
+                    response = "MOVE_SUCCESS\n";
+                }
+                else
+                {
+                    response = "ERROR INVALID_MOVE\n";
+                }
+            }
+
+            pthread_mutex_unlock(&room_mutex);
+
+            break;
+        }
 
         case CMD_PING:
             response = "PONG\n";
@@ -262,7 +307,7 @@ static bool handle_command(int connfd, uint64_t session_id, const Command *comma
             }
 
             return true;
-        }
+}
 
 static void *handle_client(void *arg)
 {

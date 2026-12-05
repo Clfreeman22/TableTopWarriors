@@ -19,6 +19,7 @@ static bool player_team_ready(const GamePlayer *player);
 void room_manager_init(RoomManager *manager);
 Room *room_find(RoomManager *manager, const char *code);
 static bool generate_room_code(char code[ROOM_CODE_LENGTH + 1]);
+int room_get_player_index(const Room *room, uint64_t session_id);
 Room *room_create(RoomManager *manager, uint64_t host_session_id);
 bool room_join(RoomManager *manager, Room *room, uint64_t guest_session_id);
 bool room_select_team(Room *room, uint64_t session_id, const CharacterType team[TEAM_SIZE]);
@@ -122,6 +123,24 @@ static bool generate_room_code(char code[ROOM_CODE_LENGTH + 1])
     code[ROOM_CODE_LENGTH] = '\0';
 
     return true;
+}
+
+int room_get_player_index(const Room *room, uint64_t session_id)
+{
+    if (room == NULL || session_id == 0)
+    {
+        return -1;
+    }
+
+    for (int i = 0; i < PLAYERS_PER_ROOM; i++)
+    {
+        if (room->players[i].session_id == session_id)
+        {
+            return i;
+        }
+    }
+
+    return -1;
 }
 
 Room *room_create(RoomManager *manager, uint64_t host_session_id)
@@ -284,19 +303,9 @@ bool room_select_team(Room *room, uint64_t session_id, const CharacterType team[
     }
 
     // Find the player submitting their team.
-    int player_index = -1;
+    int player_index = room_get_player_index(room, session_id);
 
-    for (int i = 0; i < PLAYERS_PER_ROOM; i++)
-    {
-        if (room->players[i].session_id == session_id &&
-            room->players[i].connected)
-        {
-            player_index = i;
-            break;
-        }
-    }
-
-    if (player_index == -1)
+    if (player_index == -1 || !room->players[player_index].connected)
     {
         return false;
     }
@@ -424,14 +433,7 @@ bool room_leave(RoomManager *manager, Room *room, uint64_t session_id)
     // Find the departing player.
     int player_index = -1;
 
-    for (size_t i = 0; i < PLAYERS_PER_ROOM; i++)
-    {
-        if (room->players[i].session_id == session_id)
-        {
-            player_index = (int)i;
-            break;
-        }
-    }
+    int player_index = room_get_player_index(room, session_id);
 
     if (player_index == -1)
     {
@@ -511,23 +513,18 @@ bool room_disconnect(RoomManager *manager, Room *room, uint64_t session_id)
         return false;
     }
 
-    // Search for the player in this room.
-    for (size_t i = 0; i < PLAYERS_PER_ROOM; i++)
+    // Find the player in this room.
+    int player_index = room_get_player_index(room, session_id);
+
+    // Reject missing or already disconnected players.
+    if (player_index == -1 || !room->players[player_index].connected)
     {
-        if (room->players[i].session_id == session_id)
-        {
-            if (!room->players[i].connected)
-            {
-                return false;
-            }
-
-            room->players[i].connected = false;
-
-            return true;
-        }
+        return false;
     }
 
-    return false;
+    room->players[player_index].connected = false;
+
+    return true;
 }
 
 bool room_reconnect(RoomManager *manager, Room *room, uint64_t session_id)
@@ -554,21 +551,17 @@ bool room_reconnect(RoomManager *manager, Room *room, uint64_t session_id)
         return false;
     }
 
-    // Search for the player in this room.
-    for (size_t i = 0; i < PLAYERS_PER_ROOM; i++)
+    // Find the player in this room.
+    int player_index = room_get_player_index(room, session_id);
+
+    // Reject missing or already connected players.
+    if (player_index == -1 ||
+        room->players[player_index].connected)
     {
-        if (room->players[i].session_id == session_id)
-        {
-            if (room->players[i].connected)
-            {
-                return false;
-            }
-
-            room->players[i].connected = true;
-
-            return true;
-        }
+        return false;
     }
 
-    return false;
+    room->players[player_index].connected = true;
+
+    return true;
 }

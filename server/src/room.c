@@ -431,8 +431,6 @@ bool room_leave(RoomManager *manager, Room *room, uint64_t session_id)
     }
 
     // Find the departing player.
-    int player_index = -1;
-
     int player_index = room_get_player_index(room, session_id);
 
     if (player_index == -1)

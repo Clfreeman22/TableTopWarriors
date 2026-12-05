@@ -204,8 +204,6 @@ bool protocol_serialize_state(const Room *room, uint64_t session_id, char *buffe
     buffer[0] = '\0';
 
     // Identify the requesting player.
-    int player_index = -1;
-
     int player_index = room_get_player_index(room, session_id);
 
     if (player_index == -1)

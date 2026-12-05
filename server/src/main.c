@@ -3,6 +3,8 @@
 #include "session.h"
 #include "protocol.h"
 #include "room.h"
+#include "game_state.h"
+#include "combat.h"
 #include <inttypes.h>
 #include <limits.h>
 #include <errno.h>
@@ -285,6 +287,109 @@ static bool handle_command(int connfd, uint64_t session_id, const Command *comma
             break;
         }
 
+        case CMD_ATTACK:
+        {
+            int attacker_index;
+            int target_index;
+
+            if (!parse_int(command->arguments[0], &attacker_index) ||
+                !parse_int(command->arguments[1], &target_index))
+            {
+                response = "ERROR INVALID_ARGUMENTS\n";
+                break;
+            }
+
+            pthread_mutex_lock(&room_mutex);
+
+            Room *room = find_player_room(session_id);
+
+            if (room == NULL)
+            {
+                response = "ERROR NOT_IN_ROOM\n";
+            }
+            else if (room->status != ROOM_PLAYING)
+            {
+                response = "ERROR MATCH_NOT_ACTIVE\n";
+            }
+            else
+            {
+                int player_index = room_get_player_index(room, session_id);
+
+                if (player_index == -1)
+                {
+                    response = "ERROR NOT_IN_ROOM\n";
+                }
+                else
+                {
+                    int opponent_index = 1 - player_index;
+
+                    if (!game_basic_attack(&room->game,
+                                        player_index,
+                                        attacker_index,
+                                        opponent_index,
+                                        target_index))
+                    {
+                        response = "ERROR INVALID_ATTACK\n";
+                    }
+                    else if (room->game.status == GAME_FINISHED)
+                    {
+                        room->status = ROOM_FINISHED;
+
+                        snprintf(response_buffer, sizeof(response_buffer), "MATCH_FINISHED %d\n", room->game.winner);
+
+                        response = response_buffer;
+                    }
+                    else
+                    {
+                        response = "ATTACK_SUCCESS\n";
+                    }
+                }
+            }
+
+            pthread_mutex_unlock(&room_mutex);
+
+            break;
+        }
+
+        case CMD_END_TURN:
+        {
+            pthread_mutex_lock(&room_mutex);
+
+            Room *room = find_player_room(session_id);
+
+            if (room == NULL)
+            {
+                response = "ERROR NOT_IN_ROOM\n";
+            }
+            else if (room->status != ROOM_PLAYING)
+            {
+                response = "ERROR MATCH_NOT_ACTIVE\n";
+            }
+            else
+            {
+                int player_index = room_get_player_index(room, session_id);
+
+                if (player_index != room->game.current_player)
+                {
+                    response = "ERROR NOT_YOUR_TURN\n";
+                }
+                else if (!game_end_turn(&room->game))
+                {
+                    response = "ERROR END_TURN_FAILED\n";
+                }
+                else
+                {
+                    snprintf(response_buffer, sizeof(response_buffer),
+                            "TURN_ENDED %d\n", room->game.current_player);
+
+                    response = response_buffer;
+                }
+            }
+
+            pthread_mutex_unlock(&room_mutex);
+
+            break;
+        }
         case CMD_PING:
             response = "PONG\n";
             break;

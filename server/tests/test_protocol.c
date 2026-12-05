@@ -227,46 +227,6 @@ static void test_serialize_active_match(void)
         != NULL);
 }
 
-static void test_serialize_active_match(void)
-{
-    RoomManager manager;
-    room_manager_init(&manager);
-
-    Room *room = room_create(&manager, 100);
-    assert(room != NULL);
-    assert(room_join(&manager, room, 200));
-
-    CharacterType team[TEAM_SIZE] = {
-        CHARACTER_ROCK,
-        CHARACTER_CLOUD,
-        CHARACTER_ZOMBIE
-    };
-
-    assert(room_select_team(room, 100, team));
-    assert(room_select_team(room, 200, team));
-
-    char buffer[8192];
-
-    assert(protocol_serialize_state(
-        room, 100, buffer, sizeof(buffer)));
-
-    assert(strstr(buffer, "ROOM_STATUS 2\n") != NULL);
-    assert(strstr(buffer, "GAME_STATUS 1\n") != NULL);
-    assert(strstr(buffer, "ACTION_POINTS 6\n") != NULL);
-    assert(strstr(buffer, "TEAM_READY 0 1\n") != NULL);
-    assert(strstr(buffer, "TEAM_READY 1 1\n") != NULL);
-
-    // Verify the host's Rock character.
-    assert(strstr(buffer,
-        "CHARACTER 0 0 0 1 3 150 150 5 3 2 20 1 1 0 0\n")
-        != NULL);
-
-    // Verify the guest's Rock character.
-    assert(strstr(buffer,
-        "CHARACTER 1 0 0 14 12 150 150 5 3 2 20 1 1 0 0\n")
-        != NULL);
-}
-
 static void test_serialize_invalid(void)
 {
     RoomManager manager;

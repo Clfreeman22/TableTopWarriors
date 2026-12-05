@@ -110,5 +110,6 @@ bool game_place_character(GameState *game, int player_index, int character_index
 bool character_get_stats(CharacterType type, CharacterStats *out_stats);
 bool game_start_match(GameState *game, int starting_player);
 bool game_end_turn(GameState *game);
+bool game_move_character(GameState *game, int player_index, int character_index, Position destination);
 
 #endif

@@ -16,15 +16,11 @@ compile_commands.json
 
 # Godot 4 generated files
 .godot/
+*.translation
+export_credentials.cfg
 
 # VS Code local configuration
 .vscode/
-
-# Allow shared VS Code settings later
-!.vscode/extensions.json
-!.vscode/launch.json
-!.vscode/tasks.json
-!.vscode/settings.json
 
 # Operating system files
 .DS_Store

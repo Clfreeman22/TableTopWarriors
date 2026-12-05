@@ -18,7 +18,7 @@ compile_commands.json
 .godot/
 
 # VS Code local configuration
-.vscode/*
+.vscode/
 
 # Allow shared VS Code settings later
 !.vscode/extensions.json

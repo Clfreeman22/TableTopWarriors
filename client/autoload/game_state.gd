@@ -47,9 +47,14 @@ var team_ready: Array[bool] = [false, false]
 var board: Array = []
 var characters: Array[Dictionary] = []
 
+var test_team_submitted: bool = false
+
 func _ready() -> void:
 	reset()
 	NetworkManager.game_state_received.connect(_on_game_state_received)
+	NetworkManager.room_left.connect(clear_state)
+	NetworkManager.disconnected_from_server.connect(clear_state)
+	NetworkManager.connection_failed.connect(clear_state)
 
 func parse_state(lines: PackedStringArray) -> void:
 	reset()
@@ -155,14 +160,10 @@ func parse_character(parts: PackedStringArray) -> void:
 
 func _on_game_state_received(lines: PackedStringArray) -> void:
 	parse_state(lines)
-	print(
-		"Room status: ", room_status,
-		" | Game status: ", game_status,
-		" | Teams: ", team_ready,
-		" | Characters: ", characters.size(),
-		" | Current player: ", current_player,
-		" | AP: ", action_points
-	)
+
+func clear_state() -> void:
+	reset()
+	state_updated.emit()
 
 func reset() -> void:
 	room_code = ""

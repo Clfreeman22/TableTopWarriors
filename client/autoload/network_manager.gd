@@ -8,6 +8,12 @@ signal game_state_received(lines: PackedStringArray)
 signal server_error(message: String)
 signal room_created(code: String)
 signal room_joined(code: String)
+signal team_selected
+signal match_started(starting_player: int)
+signal move_success
+signal attack_success
+signal turn_ended(current_player: int)
+signal match_finished(winner: int)
 signal room_left
 
 const SERVER_HOST: String = "127.0.0.1"
@@ -136,6 +142,21 @@ func receive_data() -> void:
 
 		handle_message(message.strip_edges())
 
+func select_team(first: int, second: int, third: int) -> void:
+	send_command("SELECT_TEAM %d %d %d" % [first, second, third])
+
+func move_character(slot: int, x: int, y: int) -> void:
+	send_command("MOVE %d %d %d" % [slot, x, y])
+
+func attack_character(attacker_slot: int, target_slot: int) -> void:
+	send_command("ATTACK %d %d" % [attacker_slot, target_slot])
+
+func end_turn() -> void:
+	send_command("END_TURN")
+
+func quit_game() -> void:
+	send_command("QUIT")
+
 func send_command(command: String) -> bool:
 	if tcp.get_status() != StreamPeerTCP.STATUS_CONNECTED:
 		print("Cannot send command: Not connected")
@@ -149,7 +170,8 @@ func send_command(command: String) -> bool:
 		print("Failed to send command: ", error)
 		return false
 
-	print("Sent: ", command)
+	if command != "GET_STATE":
+		print("Sent: ", command)
 
 	return true
 
@@ -191,7 +213,6 @@ func handle_message(message: String) -> void:
 
 		"PONG":
 			print("Ping successful!")
-			create_room()
 
 		"ERROR":
 			state_request_pending = false
@@ -216,6 +237,35 @@ func handle_message(message: String) -> void:
 			state_poll_elapsed = 0.0
 			room_left.emit()
 
+		"TEAM_SELECTED":
+			team_selected.emit()
+			request_game_state()
+
+		"MATCH_STARTED":
+			if parts.size() == 2:
+				match_started.emit(parts[1].to_int())
+				request_game_state()
+
+		"MOVE_SUCCESS":
+			move_success.emit()
+			request_game_state()
+
+		"ATTACK_SUCCESS":
+			attack_success.emit()
+			request_game_state()
+
+		"TURN_ENDED":
+			if parts.size() == 2:
+				turn_ended.emit(parts[1].to_int())
+				request_game_state()
+
+		"MATCH_FINISHED":
+			if parts.size() == 2:
+				match_finished.emit(parts[1].to_int())
+				request_game_state()
+
+		"GOODBYE":
+			tcp.disconnect_from_host()
 		_:
 			print("Unhandled message: ", message)
 	message_received.emit(message)

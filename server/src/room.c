@@ -15,6 +15,19 @@
     #include <sys/random.h>
 #endif
 
+static bool player_team_ready(const GamePlayer *player);
+void room_manager_init(RoomManager *manager);
+Room *room_find(RoomManager *manager, const char *code);
+static bool generate_room_code(char code[ROOM_CODE_LENGTH + 1]);
+Room *room_create(RoomManager *manager, uint64_t host_session_id);
+bool room_join(RoomManager *manager, Room *room, uint64_t guest_session_id);
+bool room_select_team(Room *room, uint64_t session_id, const CharacterType team[TEAM_SIZE]);
+static bool player_team_ready(const GamePlayer *player);
+bool room_destroy(RoomManager *manager, const char *code);
+bool room_leave(RoomManager *manager, Room *room, uint64_t session_id);
+bool room_disconnect(RoomManager *manager, Room *room, uint64_t session_id);
+bool room_reconnect(RoomManager *manager, Room *room, uint64_t session_id);
+
 static bool secure_random_byte(unsigned char *byte)
 {
     if (byte == NULL)
@@ -22,28 +35,27 @@ static bool secure_random_byte(unsigned char *byte)
         return false;
     }
 
-#ifdef _WIN32
-    NTSTATUS status = BCryptGenRandom(
-        NULL,
-        byte,
-        1,
-        BCRYPT_USE_SYSTEM_PREFERRED_RNG
-    );
+    #ifdef _WIN32
+        NTSTATUS status = BCryptGenRandom(
+            NULL,
+            byte,
+            1,
+            BCRYPT_USE_SYSTEM_PREFERRED_RNG
+        );
 
-    return BCRYPT_SUCCESS(status);
-#else
-    ssize_t result;
+        return BCRYPT_SUCCESS(status);
+    #else
+        ssize_t result;
 
-    do
-    {
-        result = getrandom(byte, 1, 0);
-    }
-    while (result == -1 && errno == EINTR);
+        do
+        {
+            result = getrandom(byte, 1, 0);
+        }
+        while (result == -1 && errno == EINTR);
 
-    return result == 1;
-#endif
+        return result == 1;
+    #endif
 }
-
 
 void room_manager_init(RoomManager *manager)
 {
@@ -256,6 +268,103 @@ bool room_join(RoomManager *manager, Room *room, uint64_t guest_session_id)
     return true;
 }
 
+bool room_select_team(Room *room, uint64_t session_id, const CharacterType team[TEAM_SIZE])
+{
+    if (room == NULL || session_id == 0 || team == NULL)
+    {
+        return false;
+    }
+
+    // Both players must be present and selecting characters.
+    if (room->status != ROOM_SELECTING ||
+        room->player_count != PLAYERS_PER_ROOM ||
+        room->game.status != GAME_WAITING)
+    {
+        return false;
+    }
+
+    // Find the player submitting their team.
+    int player_index = -1;
+
+    for (int i = 0; i < PLAYERS_PER_ROOM; i++)
+    {
+        if (room->players[i].session_id == session_id &&
+            room->players[i].connected)
+        {
+            player_index = i;
+            break;
+        }
+    }
+
+    if (player_index == -1)
+    {
+        return false;
+    }
+
+    // Create a temporary copy of the game state.
+    GameState updated_game = room->game;
+
+    // Clear the player's previous character selections.
+    memset(updated_game.players[player_index].characters, 0, sizeof(updated_game.players[player_index].characters));
+
+    // Place all three selected characters.
+    for (int i = 0; i < TEAM_SIZE; i++)
+    {
+        if (!game_place_character(
+                &updated_game,
+                player_index,
+                i,
+                team[i]))
+        {
+            return false;
+        }
+    }
+
+    // Check whether both players have selected their teams.
+    if (player_team_ready(&updated_game.players[0]) &&
+        player_team_ready(&updated_game.players[1]))
+    {
+        // Randomly determine the starting player.
+        unsigned char random_byte;
+
+        if (!secure_random_byte(&random_byte))
+        {
+            return false;
+        }
+
+        int starting_player = random_byte % MAX_PLAYERS;
+
+        if (!game_start_match(&updated_game, starting_player))
+        {
+            return false;
+        }
+
+        room->status = ROOM_PLAYING;
+    }
+
+    room->game = updated_game;
+
+    return true;
+}
+
+static bool player_team_ready(const GamePlayer *player)
+{
+    if (player == NULL)
+    {
+        return false;
+    }
+
+    for (int i = 0; i < TEAM_SIZE; i++)
+    {
+        if (!player->characters[i].selected)
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 bool room_destroy(RoomManager *manager, const char *code)
 {
     if (manager == NULL || code == NULL)
@@ -287,8 +396,6 @@ bool room_destroy(RoomManager *manager, const char *code)
 
     return false;
 }
-
-
 
 bool room_leave(RoomManager *manager, Room *room, uint64_t session_id)
 {
@@ -379,8 +486,6 @@ bool room_leave(RoomManager *manager, Room *room, uint64_t session_id)
 
     return true;
 }
-
-
 
 bool room_disconnect(RoomManager *manager, Room *room, uint64_t session_id)
 {

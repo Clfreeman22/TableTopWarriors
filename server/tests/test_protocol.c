@@ -159,6 +159,146 @@ static void test_oversized_tokens(void)
     printf("test_oversized_tokens passed\n");
 }
 
+static void test_serialize_state(void)
+{
+    RoomManager manager;
+    room_manager_init(&manager);
+
+    Room *room = room_create(&manager, 100);
+    assert(room != NULL);
+    assert(room_join(&manager, room, 200));
+
+    char buffer[8192];
+
+    assert(protocol_serialize_state(
+        room, 100, buffer, sizeof(buffer)));
+
+    assert(strstr(buffer, "STATE_BEGIN\n") != NULL);
+    assert(strstr(buffer, "YOUR_PLAYER 0\n") != NULL);
+    assert(strstr(buffer, "CURRENT_PLAYER -1\n") != NULL);
+    assert(strstr(buffer, "ACTION_POINTS 0\n") != NULL);
+    assert(strstr(buffer, "BOARD 16 16\n") != NULL);
+    assert(strstr(buffer, "STATE_END\n") != NULL);
+
+    // Serialize the same room for the guest.
+    assert(protocol_serialize_state(
+        room, 200, buffer, sizeof(buffer)));
+
+    assert(strstr(buffer, "YOUR_PLAYER 1\n") != NULL);
+}
+
+static void test_serialize_active_match(void)
+{
+    RoomManager manager;
+    room_manager_init(&manager);
+
+    Room *room = room_create(&manager, 100);
+    assert(room != NULL);
+    assert(room_join(&manager, room, 200));
+
+    CharacterType team[TEAM_SIZE] = {
+        CHARACTER_ROCK,
+        CHARACTER_CLOUD,
+        CHARACTER_ZOMBIE
+    };
+
+    assert(room_select_team(room, 100, team));
+    assert(room_select_team(room, 200, team));
+
+    char buffer[8192];
+
+    assert(protocol_serialize_state(
+        room, 100, buffer, sizeof(buffer)));
+
+    assert(strstr(buffer, "ROOM_STATUS 2\n") != NULL);
+    assert(strstr(buffer, "GAME_STATUS 1\n") != NULL);
+    assert(strstr(buffer, "ACTION_POINTS 6\n") != NULL);
+    assert(strstr(buffer, "TEAM_READY 0 1\n") != NULL);
+    assert(strstr(buffer, "TEAM_READY 1 1\n") != NULL);
+
+    // Verify the host's Rock character.
+    assert(strstr(buffer,
+        "CHARACTER 0 0 0 1 3 150 150 5 3 2 20 1 1 0 0\n")
+        != NULL);
+
+    // Verify the guest's Rock character.
+    assert(strstr(buffer,
+        "CHARACTER 1 0 0 14 12 150 150 5 3 2 20 1 1 0 0\n")
+        != NULL);
+}
+
+static void test_serialize_active_match(void)
+{
+    RoomManager manager;
+    room_manager_init(&manager);
+
+    Room *room = room_create(&manager, 100);
+    assert(room != NULL);
+    assert(room_join(&manager, room, 200));
+
+    CharacterType team[TEAM_SIZE] = {
+        CHARACTER_ROCK,
+        CHARACTER_CLOUD,
+        CHARACTER_ZOMBIE
+    };
+
+    assert(room_select_team(room, 100, team));
+    assert(room_select_team(room, 200, team));
+
+    char buffer[8192];
+
+    assert(protocol_serialize_state(
+        room, 100, buffer, sizeof(buffer)));
+
+    assert(strstr(buffer, "ROOM_STATUS 2\n") != NULL);
+    assert(strstr(buffer, "GAME_STATUS 1\n") != NULL);
+    assert(strstr(buffer, "ACTION_POINTS 6\n") != NULL);
+    assert(strstr(buffer, "TEAM_READY 0 1\n") != NULL);
+    assert(strstr(buffer, "TEAM_READY 1 1\n") != NULL);
+
+    // Verify the host's Rock character.
+    assert(strstr(buffer,
+        "CHARACTER 0 0 0 1 3 150 150 5 3 2 20 1 1 0 0\n")
+        != NULL);
+
+    // Verify the guest's Rock character.
+    assert(strstr(buffer,
+        "CHARACTER 1 0 0 14 12 150 150 5 3 2 20 1 1 0 0\n")
+        != NULL);
+}
+
+static void test_serialize_invalid(void)
+{
+    RoomManager manager;
+    room_manager_init(&manager);
+
+    Room *room = room_create(&manager, 100);
+    assert(room != NULL);
+
+    char buffer[8192];
+    char small_buffer[10];
+
+    // Invalid room.
+    assert(!protocol_serialize_state(
+        NULL, 100, buffer, sizeof(buffer)));
+
+    // Invalid session.
+    assert(!protocol_serialize_state(
+        room, 999, buffer, sizeof(buffer)));
+
+    // Invalid buffer.
+    assert(!protocol_serialize_state(
+        room, 100, NULL, sizeof(buffer)));
+
+    // Zero capacity.
+    assert(!protocol_serialize_state(
+        room, 100, buffer, 0));
+
+    // Insufficient buffer capacity.
+    assert(!protocol_serialize_state(
+        room, 100, small_buffer, sizeof(small_buffer)));
+}
+
 int main(void)
 {
     test_simple_commands();
@@ -170,6 +310,9 @@ int main(void)
     test_invalid_commands();
     test_invalid_argument_counts();
     test_oversized_tokens();
+    test_serialize_state();
+    test_serialize_active_match();
+    test_serialize_invalid();
 
     printf("All protocol tests passed!\n");
 

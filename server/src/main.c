@@ -4,6 +4,9 @@
 #include "protocol.h"
 #include "room.h"
 #include <inttypes.h>
+#include <limits.h>
+#include <errno.h>
+#include <stdlib.h>
 
 #define SERVER_PORT "5000"
 
@@ -12,6 +15,11 @@ static pthread_mutex_t session_mutex = PTHREAD_MUTEX_INITIALIZER;
 
 static RoomManager room_manager;
 static pthread_mutex_t room_mutex = PTHREAD_MUTEX_INITIALIZER;
+
+static bool parse_int(const char *text, int *value);
+static bool handle_command(int connfd, uint64_t session_id, const Command *command);
+static Room *find_player_room(uint64_t session_id);
+static void *handle_client(void *arg);
 
 static Room *find_player_room(uint64_t session_id)
 {
@@ -32,6 +40,31 @@ static Room *find_player_room(uint64_t session_id)
     return NULL;
 }
 
+static bool parse_int(const char *text, int *value)
+{
+    if (text == NULL || value == NULL)
+    {
+        return false;
+    }
+
+    char *end;
+    errno = 0;
+
+    long result = strtol(text, &end, 10);
+
+    if (errno != 0 ||
+        end == text ||
+        *end != '\0' ||
+        result < INT_MIN ||
+        result > INT_MAX)
+    {
+        return false;
+    }
+
+    *value = (int)result;
+
+    return true;
+}
 
 static bool handle_command(int connfd, uint64_t session_id, const Command *command)
 {
@@ -115,6 +148,98 @@ static bool handle_command(int connfd, uint64_t session_id, const Command *comma
             break;
         }
 
+        case CMD_SELECT_TEAM:
+        {
+            CharacterType team[TEAM_SIZE];
+            bool valid_team = true;
+
+            // Convert and validate character IDs.
+            for (int i = 0; i < TEAM_SIZE; i++)
+            {
+                int character_id;
+
+                if (!parse_int(command->arguments[i], &character_id) ||
+                    character_id < 0 ||
+                    character_id >= CHARACTER_COUNT)
+                {
+                    valid_team = false;
+                    break;
+                }
+
+                team[i] = (CharacterType)character_id;
+            }
+
+            if (!valid_team)
+            {
+                response = "ERROR INVALID_TEAM\n";
+                break;
+            }
+
+            pthread_mutex_lock(&room_mutex);
+
+            Room *room = find_player_room(session_id);
+
+            if (room == NULL)
+            {
+                response = "ERROR NOT_IN_ROOM\n";
+            }
+            else if (room->status != ROOM_SELECTING)
+            {
+                response = "ERROR INVALID_ROOM_STATUS\n";
+            }
+            else if (!room_select_team(room, session_id, team))
+            {
+                response = "ERROR TEAM_SELECTION_FAILED\n";
+            }
+            else if (room->status == ROOM_PLAYING)
+            {
+                snprintf(
+                    response_buffer,
+                    sizeof(response_buffer),
+                    "MATCH_STARTED %d\n",
+                    room->game.current_player
+                );
+
+                response = response_buffer;
+            }
+            else
+            {
+                response = "TEAM_SELECTED\n";
+            }
+
+            pthread_mutex_unlock(&room_mutex);
+
+            break;
+        }
+
+        case CMD_GET_STATE:
+        {
+            pthread_mutex_lock(&room_mutex);
+
+            Room *room = find_player_room(session_id);
+
+            if (room == NULL)
+            {
+                response = "ERROR NOT_IN_ROOM\n";
+            }
+            else if (!protocol_serialize_state(
+                        room,
+                        session_id,
+                        response_buffer,
+                        sizeof(response_buffer)))
+            {
+                response = "ERROR STATE_SERIALIZATION_FAILED\n";
+            }
+            else
+            {
+                response = response_buffer;
+            }
+
+            pthread_mutex_unlock(&room_mutex);
+
+            break;
+        }
+
         case CMD_PING:
             response = "PONG\n";
             break;
@@ -131,15 +256,13 @@ static bool handle_command(int connfd, uint64_t session_id, const Command *comma
             break;
     }
 
-    if (rio_writen(connfd, (void *)response, strlen(response)) < 0)
-    {
-        return false;
-    }
+            if (rio_writen(connfd, (void *)response, strlen(response)) < 0)
+            {
+                return false;
+            }
 
-    return true;
-}
-
-
+            return true;
+        }
 
 static void *handle_client(void *arg)
 {
@@ -262,7 +385,6 @@ static void *handle_client(void *arg)
 
     return NULL;
 }
-
 
 int main(void)
 {

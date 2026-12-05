@@ -3,6 +3,9 @@
 #define PROTOCOL_H
 
 #include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include "room.h"
 
 #define MAX_COMMAND_LENGTH 32
 #define MAX_ARGUMENT_LENGTH 64
@@ -34,5 +37,6 @@ typedef struct
 
 bool protocol_parse(const char *message, Command *command);
 bool protocol_validate(const Command *command);
+bool protocol_serialize_state(const Room *room, uint64_t session_id, char *buffer, size_t capacity);
 
 #endif

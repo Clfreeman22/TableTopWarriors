@@ -1,0 +1,120 @@
+[gd_scene format=3 uid="uid://c8ajclt1novx2"]
+
+[ext_resource type="Script" uid="uid://l6injkuaig8p" path="res://scripts/character_card.gd" id="1_3nck4"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_grbce"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.16078432, 0.20784314, 0.28235295, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.39607844, 0.45882353, 0.5411765, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="CharacterCard" type="PanelContainer" unique_id=1185849752]
+custom_minimum_size = Vector2(170, 280)
+offset_right = 40.0
+offset_bottom = 40.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_grbce")
+script = ExtResource("1_3nck4")
+
+[node name="CardContainer" type="VBoxContainer" parent="." unique_id=45212542]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CharacterNameLabel" type="Label" parent="CardContainer" unique_id=1780584502]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
+theme_override_font_sizes/font_size = 22
+text = "The Rock"
+horizontal_alignment = 1
+
+[node name="CharacterImage" type="TextureRect" parent="CardContainer" unique_id=913886363]
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StatsSeparator" type="HSeparator" parent="CardContainer" unique_id=86591442]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+
+[node name="StatsContainer" type="GridContainer" parent="CardContainer" unique_id=987777563]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+columns = 2
+
+[node name="HealthLabel" type="Label" parent="CardContainer/StatsContainer" unique_id=554945585]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.6117647, 0.6392157, 0.6862745, 1)
+text = "Health"
+
+[node name="HealthValueLabel" type="Label" parent="CardContainer/StatsContainer" unique_id=1878895784]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
+text = "150"
+horizontal_alignment = 2
+
+[node name="ArmorLabel" type="Label" parent="CardContainer/StatsContainer" unique_id=969611648]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.6117647, 0.6392157, 0.6862745, 1)
+text = "Armor"
+
+[node name="ArmorValueLabel" type="Label" parent="CardContainer/StatsContainer" unique_id=1533599675]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
+text = "5"
+horizontal_alignment = 2
+
+[node name="MovementLabel" type="Label" parent="CardContainer/StatsContainer" unique_id=152204691]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.6117647, 0.6392157, 0.6862745, 1)
+text = "Movement"
+
+[node name="MovementValueLabel" type="Label" parent="CardContainer/StatsContainer" unique_id=1942159797]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
+text = "3"
+horizontal_alignment = 2
+
+[node name="AttackRangeLabel" type="Label" parent="CardContainer/StatsContainer" unique_id=83273068]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.6117647, 0.6392157, 0.6862745, 1)
+text = "Attack Range"
+
+[node name="AttackRangeValueLabel" type="Label" parent="CardContainer/StatsContainer" unique_id=379181358]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
+text = "2"
+horizontal_alignment = 2
+
+[node name="DamageLabel" type="Label" parent="CardContainer/StatsContainer" unique_id=401118750]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.6117647, 0.6392157, 0.6862745, 1)
+text = "Damage"
+
+[node name="DamageValueLabel" type="Label" parent="CardContainer/StatsContainer" unique_id=835008044]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
+text = "20"
+horizontal_alignment = 2
+
+[node name="SelectBtn" type="Button" parent="CardContainer" unique_id=697618937]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+toggle_mode = true
+text = "Select"

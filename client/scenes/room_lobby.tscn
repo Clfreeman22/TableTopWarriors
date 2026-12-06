@@ -1,0 +1,281 @@
+[gd_scene format=3 uid="uid://cw4r3pic0h8kp"]
+
+[ext_resource type="Script" uid="uid://dbl1bjxtbpyea" path="res://scripts/room_lobby.gd" id="1_lu2oo"]
+[ext_resource type="PackedScene" uid="uid://c8ajclt1novx2" path="res://scenes/character_card.tscn" id="1_thgw4"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_aie8b"]
+bg_color = Color(0.1254902, 0.16078432, 0.21176471, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.39607844, 0.45882353, 0.5411765, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_crgxi"]
+bg_color = Color(0.1254902, 0.16078432, 0.21176471, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.39607844, 0.45882353, 0.5411765, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="RoomLobby" type="Control" unique_id=898192465]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_lu2oo")
+
+[node name="BackGround" type="ColorRect" parent="." unique_id=2137749998]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.078431375, 0.09803922, 0.13333334, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=918410144]
+propagate_maximum_size = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="LobbyContainer" type="VBoxContainer" parent="CenterContainer" unique_id=1802425563]
+custom_minimum_size = Vector2(900, 0)
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/LobbyContainer" unique_id=1999568286]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
+theme_override_font_sizes/font_size = 40
+text = "Battle Lobby"
+horizontal_alignment = 1
+
+[node name="RoomCodeContainer" type="HBoxContainer" parent="CenterContainer/LobbyContainer" unique_id=421646500]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="RoomCodeTitleLabel" type="Label" parent="CenterContainer/LobbyContainer/RoomCodeContainer" unique_id=762599649]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6117647, 0.6392157, 0.6862745, 1)
+theme_override_font_sizes/font_size = 22
+text = "Room Code:"
+
+[node name="RoomCodeLabel" type="Label" parent="CenterContainer/LobbyContainer/RoomCodeContainer" unique_id=1527593505]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
+theme_override_font_sizes/font_size = 26
+text = "XXXXXX"
+
+[node name="PlayerStatusContainer" type="HBoxContainer" parent="CenterContainer/LobbyContainer" unique_id=1586244553]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Player1Panel" type="PanelContainer" parent="CenterContainer/LobbyContainer/PlayerStatusContainer" unique_id=425926889]
+custom_minimum_size = Vector2(440, 100)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_aie8b")
+
+[node name="Player1Container" type="VBoxContainer" parent="CenterContainer/LobbyContainer/PlayerStatusContainer/Player1Panel" unique_id=235742414]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Player1NameLabel" type="Label" parent="CenterContainer/LobbyContainer/PlayerStatusContainer/Player1Panel/Player1Container" unique_id=840581273]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
+theme_override_font_sizes/font_size = 24
+text = "Player 1"
+horizontal_alignment = 1
+
+[node name="Player1StatusLabel" type="Label" parent="CenterContainer/LobbyContainer/PlayerStatusContainer/Player1Panel/Player1Container" unique_id=1675266402]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.43137255, 0.72156864, 0.54509807, 1)
+theme_override_font_sizes/font_size = 18
+text = "Connected"
+horizontal_alignment = 1
+
+[node name="Player2Panel" type="PanelContainer" parent="CenterContainer/LobbyContainer/PlayerStatusContainer" unique_id=1052064828]
+custom_minimum_size = Vector2(440, 100)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_aie8b")
+
+[node name="Player2Container" type="VBoxContainer" parent="CenterContainer/LobbyContainer/PlayerStatusContainer/Player2Panel" unique_id=1452768205]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Player2NameLabel" type="Label" parent="CenterContainer/LobbyContainer/PlayerStatusContainer/Player2Panel/Player2Container" unique_id=1760069078]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
+theme_override_font_sizes/font_size = 24
+text = "Player 2"
+horizontal_alignment = 1
+
+[node name="Player2StatusLabel" type="Label" parent="CenterContainer/LobbyContainer/PlayerStatusContainer/Player2Panel/Player2Container" unique_id=1332556586]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8392157, 0.7019608, 0.41568628, 1)
+theme_override_font_sizes/font_size = 18
+text = "Waiting for opponent..."
+horizontal_alignment = 1
+
+[node name="LobbySeparator" type="HSeparator" parent="CenterContainer/LobbyContainer" unique_id=876479853]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+
+[node name="CharacterSelectionLabel" type="Label" parent="CenterContainer/LobbyContainer" unique_id=2045559184]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
+theme_override_font_sizes/font_size = 28
+text = "Select Your Warriors"
+horizontal_alignment = 1
+
+[node name="SelectionInstructionsLabel" type="Label" parent="CenterContainer/LobbyContainer" unique_id=345700405]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6117647, 0.6392157, 0.6862745, 1)
+theme_override_font_sizes/font_size = 18
+text = "Choose 3 unique warriors"
+horizontal_alignment = 1
+
+[node name="CharacterSelectionContainer" type="HBoxContainer" parent="CenterContainer/LobbyContainer" unique_id=708142720]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="RockCard" parent="CenterContainer/LobbyContainer/CharacterSelectionContainer" unique_id=1185849752 instance=ExtResource("1_thgw4")]
+layout_mode = 2
+
+[node name="CloudCard" parent="CenterContainer/LobbyContainer/CharacterSelectionContainer" unique_id=730673104 instance=ExtResource("1_thgw4")]
+layout_mode = 2
+character_id = 1
+character_name = "Cloud"
+health = 90
+armor = 1
+movement_range = 6
+attack_range = 5
+attack_damage = 15
+
+[node name="DodgeballCard" parent="CenterContainer/LobbyContainer/CharacterSelectionContainer" unique_id=1105431995 instance=ExtResource("1_thgw4")]
+layout_mode = 2
+character_id = 2
+character_name = "Patches"
+health = 100
+armor = 2
+movement_range = 5
+attack_range = 7
+attack_damage = 25
+
+[node name="WytheGuyCard" parent="CenterContainer/LobbyContainer/CharacterSelectionContainer" unique_id=1512471136 instance=ExtResource("1_thgw4")]
+layout_mode = 2
+character_id = 3
+character_name = "WytheGuy"
+health = 110
+armor = 3
+movement_range = 4
+attack_range = 4
+
+[node name="ZombieCard" parent="CenterContainer/LobbyContainer/CharacterSelectionContainer" unique_id=1825924113 instance=ExtResource("1_thgw4")]
+layout_mode = 2
+character_id = 4
+character_name = "Zombie Bill"
+health = 130
+armor = 2
+attack_range = 1
+attack_damage = 30
+
+[node name="SelectedTeamLabel" type="Label" parent="CenterContainer/LobbyContainer" unique_id=1993650109]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
+theme_override_font_sizes/font_size = 22
+text = "Your Team (0/3)"
+horizontal_alignment = 1
+
+[node name="TeamSlotsContainer" type="HBoxContainer" parent="CenterContainer/LobbyContainer" unique_id=1916374439]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="TeamSlot1" type="PanelContainer" parent="CenterContainer/LobbyContainer/TeamSlotsContainer" unique_id=1496793649]
+custom_minimum_size = Vector2(170, 60)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_crgxi")
+
+[node name="SlotLabel" type="Label" parent="CenterContainer/LobbyContainer/TeamSlotsContainer/TeamSlot1" unique_id=954012047]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6117647, 0.6392157, 0.6862745, 1)
+theme_override_font_sizes/font_size = 18
+text = "Empty"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TeamSlot2" type="PanelContainer" parent="CenterContainer/LobbyContainer/TeamSlotsContainer" unique_id=421809944]
+custom_minimum_size = Vector2(170, 60)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_crgxi")
+
+[node name="SlotLabel" type="Label" parent="CenterContainer/LobbyContainer/TeamSlotsContainer/TeamSlot2" unique_id=470363467]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6117647, 0.6392157, 0.6862745, 1)
+theme_override_font_sizes/font_size = 18
+text = "Empty"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TeamSlot3" type="PanelContainer" parent="CenterContainer/LobbyContainer/TeamSlotsContainer" unique_id=337648023]
+custom_minimum_size = Vector2(170, 60)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_crgxi")
+
+[node name="SlotLabel" type="Label" parent="CenterContainer/LobbyContainer/TeamSlotsContainer/TeamSlot3" unique_id=951251132]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6117647, 0.6392157, 0.6862745, 1)
+theme_override_font_sizes/font_size = 18
+text = "Empty"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LobbyButtonsContainer" type="HBoxContainer" parent="CenterContainer/LobbyContainer" unique_id=1442061437]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="ReadyBtn" type="Button" parent="CenterContainer/LobbyContainer/LobbyButtonsContainer" unique_id=199704314]
+custom_minimum_size = Vector2(250, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+disabled = true
+text = "Ready for Battle"
+
+[node name="LeaveRoomBtn" type="Button" parent="CenterContainer/LobbyContainer/LobbyButtonsContainer" unique_id=2076399557]
+custom_minimum_size = Vector2(250, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Leave Lobby"
+
+[node name="StatusLabel" type="Label" parent="CenterContainer/LobbyContainer" unique_id=1209250815]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6117647, 0.6392157, 0.6862745, 1)
+theme_override_font_sizes/font_size = 18
+text = "Waiting for team selection..."
+horizontal_alignment = 1

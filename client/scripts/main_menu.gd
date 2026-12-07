@@ -80,15 +80,16 @@ func _on_room_code_changed(new_text: String) -> void:
 		or new_text.strip_edges().length() != 6
 	)
 
-func _on_room_created(code: String) -> void:
-	set_status("Room created: " + code, Color("#6EB88B"))
-	set_menu_enabled(false)
+func _on_room_created(_code: String) -> void:
+	get_tree().change_scene_to_file(
+		"res://scenes/room_lobby.tscn"
+	)
 
 
-func _on_room_joined(code: String) -> void:
-	set_status("Room joined: " + code, Color("#6EB88B"))
-	set_menu_enabled(false)
-
+func _on_room_joined(_code: String) -> void:
+	get_tree().change_scene_to_file(
+		"res://scenes/room_lobby.tscn"
+	)
 
 func _on_server_error(message: String) -> void:
 	set_status(message, Color("#EF4444"))

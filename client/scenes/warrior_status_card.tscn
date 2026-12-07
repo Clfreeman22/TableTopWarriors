@@ -1,0 +1,101 @@
+[gd_scene format=3 uid="uid://c2t4e427lbo88"]
+
+[ext_resource type="Script" uid="uid://rjqtjwbhuktx" path="res://scripts/warrior_status_card.gd" id="1_tthno"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5m3p5"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.16078432, 0.20784314, 0.28235295, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.39607844, 0.45882353, 0.5411765, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_aie8b"]
+bg_color = Color(0.078431375, 0.09803922, 0.13333334, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_crgxi"]
+bg_color = Color(0.43137255, 0.72156864, 0.54509807, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="WarriorStatusCard" type="PanelContainer" unique_id=649897690]
+custom_minimum_size = Vector2(280, 90)
+offset_right = 280.0
+offset_bottom = 90.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_5m3p5")
+script = ExtResource("1_tthno")
+
+[node name="CardContainer" type="HBoxContainer" parent="." unique_id=1160825440]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="CharacterPortrait" type="TextureRect" parent="CardContainer" unique_id=649622917]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="InfoContainer" type="VBoxContainer" parent="CardContainer" unique_id=1197458396]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+alignment = 1
+
+[node name="NameHealthContainer" type="HBoxContainer" parent="CardContainer/InfoContainer" unique_id=639211915]
+layout_mode = 2
+
+[node name="CharacterNameLabel" type="Label" parent="CardContainer/InfoContainer/NameHealthContainer" unique_id=109146432]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
+theme_override_font_sizes/font_size = 18
+text = "Rock"
+
+[node name="HealthLabel" type="Label" parent="CardContainer/InfoContainer/NameHealthContainer" unique_id=1929890415]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6117647, 0.6392157, 0.6862745, 1)
+theme_override_font_sizes/font_size = 14
+text = "150/150 HP"
+
+[node name="HealthBar" type="ProgressBar" parent="CardContainer/InfoContainer" unique_id=1689822771]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_aie8b")
+theme_override_styles/fill = SubResource("StyleBoxFlat_crgxi")
+max_value = 150.0
+value = 150.0
+show_percentage = false
+
+[node name="ActionStatusContainer" type="HBoxContainer" parent="CardContainer/InfoContainer" unique_id=1311731324]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="MoveStatusLabel" type="Label" parent="CardContainer/InfoContainer/ActionStatusContainer" unique_id=2116291674]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.43137255, 0.72156864, 0.54509807, 1)
+theme_override_font_sizes/font_size = 12
+text = "Move"
+
+[node name="AttackStatusLabel" type="Label" parent="CardContainer/InfoContainer/ActionStatusContainer" unique_id=1294079069]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.43137255, 0.72156864, 0.54509807, 1)
+theme_override_font_sizes/font_size = 12
+text = "Attack"

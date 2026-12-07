@@ -54,11 +54,51 @@ func _ready() -> void:
 	
 	NetworkManager.game_state_received.connect(_on_game_state_received)
 	room_code_label.text = NetworkManager.room_code
+	
+	ready_button.pressed.connect(_on_ready_pressed)
+	leave_room_button.pressed.connect(_on_leave_room_pressed)
 
+	NetworkManager.room_left.connect(_on_room_left)
+	NetworkManager.disconnected_from_server.connect(_on_disconnected)
+	NetworkManager.connection_failed.connect(_on_disconnected)
+	NetworkManager.team_selected.connect(_on_team_selected)
+	NetworkManager.server_error.connect(_on_server_error)
+
+	update_ready_button()
 	update_player_status()
 
 func _on_game_state_received(_lines: PackedStringArray) -> void:
+	if GameState.room_code != NetworkManager.room_code:
+		return
+
+	if GameState.your_player < 0 or GameState.your_player >= 2:
+		return
+
+	team_submitted = GameState.team_ready[GameState.your_player]
+
+	if team_submitted:
+		submission_pending = false
+
 	update_player_status()
+	update_character_cards()
+	update_ready_button()
+
+	if GameState.game_status == GameState.GameStatus.GAME_ACTIVE:
+		on_match_started()
+
+func on_match_started() -> void:
+	team_submitted = true
+	submission_pending = false
+
+	update_character_cards()
+
+	ready_button.disabled = true
+	ready_button.text = "Ready!"
+
+	status_label.text = "Starting battle..."
+	status_label.add_theme_color_override(
+		"font_color", Color("#6EB88B")
+	)
 
 func _on_character_selection_changed(character_id: int, selected: bool) -> void:
 	if team_submitted or submission_pending:
@@ -74,7 +114,19 @@ func _on_character_selection_changed(character_id: int, selected: bool) -> void:
 
 	update_team_display()
 	update_character_cards()
-	
+	update_ready_button()
+
+func _on_team_selected() -> void:
+	submission_pending = false
+	team_submitted = true
+
+	update_character_cards()
+	update_ready_button()
+
+	status_label.add_theme_color_override(
+		"font_color", Color("#6EB88B")
+	)
+
 func update_team_display() -> void:
 	selected_team_label.text = "Your Team (%d/%d)" % [
 		selected_team.size(), TEAM_SIZE
@@ -97,6 +149,86 @@ func update_team_display() -> void:
 			slots[i].add_theme_color_override(
 				"font_color", Color("#9CA3AF")
 			)
+
+func can_submit_team() -> bool:
+	return (
+		NetworkManager.session_id != 0
+		and GameState.your_player >= 0
+		and GameState.room_status == GameState.RoomStatus.ROOM_SELECTING
+		and selected_team.size() == TEAM_SIZE
+		and not team_submitted
+		and not submission_pending
+	)
+
+func _on_ready_pressed() -> void:
+	if not can_submit_team():
+		return
+
+	submission_pending = true
+
+	update_character_cards()
+	update_ready_button()
+
+	NetworkManager.select_team(
+		selected_team[0],
+		selected_team[1],
+		selected_team[2]
+	)
+
+func _on_leave_room_pressed() -> void:
+	leave_room_button.disabled = true
+	ready_button.disabled = true
+
+	status_label.text = "Leaving lobby..."
+
+	NetworkManager.leave_room()
+
+
+func _on_room_left() -> void:
+	get_tree().change_scene_to_file(
+		"res://scenes/main_menu.tscn"
+	)
+
+
+func _on_disconnected() -> void:
+	get_tree().change_scene_to_file(
+		"res://scenes/main_menu.tscn"
+	)
+
+func _on_server_error(message: String) -> void:
+	submission_pending = false
+	leave_room_button.disabled = false
+
+	update_character_cards()
+	update_ready_button()
+
+	status_label.text = message
+	status_label.add_theme_color_override(
+		"font_color", Color("#EF4444")
+	)
+
+func update_ready_button() -> void:
+	ready_button.disabled = not can_submit_team()
+
+	if team_submitted:
+		ready_button.text = "Ready!"
+		status_label.text = "Waiting for opponent to ready up..."
+
+	elif submission_pending:
+		ready_button.text = "Submitting..."
+		status_label.text = "Submitting team..."
+
+	else:
+		ready_button.text = "Ready for Battle"
+
+		if selected_team.size() < TEAM_SIZE:
+			status_label.text = "Waiting for team selection..."
+
+		elif GameState.room_status == GameState.RoomStatus.ROOM_WAITING:
+			status_label.text = "Waiting for opponent to join..."
+
+		elif can_submit_team():
+			status_label.text = "Ready to submit your team!"
 
 func update_character_cards() -> void:
 	var team_full: bool = selected_team.size() >= TEAM_SIZE

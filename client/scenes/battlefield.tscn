@@ -1,0 +1,426 @@
+[gd_scene format=3 uid="uid://ccwmb7jkuh2bk"]
+
+[ext_resource type="Script" uid="uid://d18p2j0kew8o5" path="res://scripts/board.gd" id="1_5rve1"]
+[ext_resource type="Script" uid="uid://cfwda2s5v723m" path="res://scripts/battlefield.gd" id="1_j68fe"]
+[ext_resource type="PackedScene" uid="uid://c2t4e427lbo88" path="res://scenes/warrior_status_card.tscn" id="2_d5hba"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_aie8b"]
+bg_color = Color(0.1254902, 0.16078432, 0.21176471, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.39607844, 0.45882353, 0.5411765, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_crgxi"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+bg_color = Color(0.1254902, 0.16078432, 0.21176471, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.39607844, 0.45882353, 0.5411765, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xjg3o"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.1254902, 0.16078432, 0.21176471, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.39607844, 0.45882353, 0.5411765, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_j68fe"]
+bg_color = Color(0.16078432, 0.20784314, 0.28235295, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.39607844, 0.45882353, 0.5411765, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_21s54"]
+bg_color = Color(0.3254902, 0.45882353, 0.4392157, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.43137255, 0.72156864, 0.54509807, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jsyt3"]
+bg_color = Color(0.21960784, 0.27450982, 0.36078432, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8392157, 0.7019608, 0.41568628, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vseic"]
+bg_color = Color(0.32941177, 0.2784314, 0.18431373, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8392157, 0.7019608, 0.41568628, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d5hba"]
+bg_color = Color(0.6784314, 0.2784314, 0.18431373, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8392157, 0.7019608, 0.41568628, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7jayw"]
+bg_color = Color(0.24313726, 0.14901961, 0.16862746, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.5686275, 0.33333334, 0.33333334, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r53h1"]
+bg_color = Color(0.3137255, 0.1882353, 0.20784314, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.9372549, 0.26666668, 0.26666668, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="Battlefield" type="Control" unique_id=70365279]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_j68fe")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1376195352]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.078431375, 0.09803922, 0.13333334, 1)
+
+[node name="MainMargin" type="MarginContainer" parent="." unique_id=2025784547]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="MainContainer" type="VBoxContainer" parent="MainMargin" unique_id=1206322933]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderContainer" type="HBoxContainer" parent="MainMargin/MainContainer" unique_id=1303348313]
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="TitleContainer" type="VBoxContainer" parent="MainMargin/MainContainer/HeaderContainer" unique_id=43034009]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="GameTitleLabel" type="Label" parent="MainMargin/MainContainer/HeaderContainer/TitleContainer" unique_id=945088742]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
+theme_override_font_sizes/font_size = 28
+text = "TableTop Warriors"
+
+[node name="RoomCodeLabel" type="Label" parent="MainMargin/MainContainer/HeaderContainer/TitleContainer" unique_id=659838399]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6117647, 0.6392157, 0.6862745, 1)
+text = "Room: XXXXXX"
+
+[node name="TurnPanel" type="PanelContainer" parent="MainMargin/MainContainer/HeaderContainer" unique_id=1674313283]
+custom_minimum_size = Vector2(260, 60)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_aie8b")
+
+[node name="TurnLabel" type="Label" parent="MainMargin/MainContainer/HeaderContainer/TurnPanel" unique_id=876715432]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.43137255, 0.72156864, 0.54509807, 1)
+theme_override_font_sizes/font_size = 24
+text = "Your  Turn"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ActionPointsContainer" type="VBoxContainer" parent="MainMargin/MainContainer/HeaderContainer" unique_id=5746423]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="ActionPointsLabel" type="Label" parent="MainMargin/MainContainer/HeaderContainer/ActionPointsContainer" unique_id=1267269948]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
+theme_override_font_sizes/font_size = 20
+text = "Action Points: 6/6"
+horizontal_alignment = 1
+
+[node name="APIndicators" type="HBoxContainer" parent="MainMargin/MainContainer/HeaderContainer/ActionPointsContainer" unique_id=1608126634]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="AP1" type="ColorRect" parent="MainMargin/MainContainer/HeaderContainer/ActionPointsContainer/APIndicators" unique_id=133668233]
+custom_minimum_size = Vector2(30, 16)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.8392157, 0.7019608, 0.41568628, 1)
+
+[node name="AP2" type="ColorRect" parent="MainMargin/MainContainer/HeaderContainer/ActionPointsContainer/APIndicators" unique_id=187979508]
+custom_minimum_size = Vector2(30, 16)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.8392157, 0.7019608, 0.41568628, 1)
+
+[node name="AP3" type="ColorRect" parent="MainMargin/MainContainer/HeaderContainer/ActionPointsContainer/APIndicators" unique_id=27328019]
+custom_minimum_size = Vector2(30, 16)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.8392157, 0.7019608, 0.41568628, 1)
+
+[node name="AP4" type="ColorRect" parent="MainMargin/MainContainer/HeaderContainer/ActionPointsContainer/APIndicators" unique_id=2122842781]
+custom_minimum_size = Vector2(30, 16)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.8392157, 0.7019608, 0.41568628, 1)
+
+[node name="AP5" type="ColorRect" parent="MainMargin/MainContainer/HeaderContainer/ActionPointsContainer/APIndicators" unique_id=30728990]
+custom_minimum_size = Vector2(30, 16)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.8392157, 0.7019608, 0.41568628, 1)
+
+[node name="AP6" type="ColorRect" parent="MainMargin/MainContainer/HeaderContainer/ActionPointsContainer/APIndicators" unique_id=1491763720]
+custom_minimum_size = Vector2(30, 16)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.8392157, 0.7019608, 0.41568628, 1)
+
+[node name="GameplayContainer" type="HBoxContainer" parent="MainMargin/MainContainer" unique_id=454706879]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+
+[node name="BoardPanel" type="PanelContainer" parent="MainMargin/MainContainer/GameplayContainer" unique_id=711189138]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_crgxi")
+
+[node name="Board" type="Control" parent="MainMargin/MainContainer/GameplayContainer/BoardPanel" unique_id=2123554003]
+custom_minimum_size = Vector2(640, 640)
+layout_mode = 2
+script = ExtResource("1_5rve1")
+
+[node name="SidebarPanel" type="PanelContainer" parent="MainMargin/MainContainer/GameplayContainer" unique_id=965901973]
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_xjg3o")
+
+[node name="SidebarContainer" type="VBoxContainer" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel" unique_id=381323350]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TeamTitleLabel" type="Label" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer" unique_id=945650992]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
+theme_override_font_sizes/font_size = 24
+text = "Your Team"
+horizontal_alignment = 1
+
+[node name="TeamContainer" type="VBoxContainer" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer" unique_id=506851396]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="WarriorStatusCard" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer/TeamContainer" unique_id=649897690 instance=ExtResource("2_d5hba")]
+layout_mode = 2
+
+[node name="WarriorStatusCard2" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer/TeamContainer" unique_id=2077130348 instance=ExtResource("2_d5hba")]
+layout_mode = 2
+
+[node name="WarriorStatusCard3" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer/TeamContainer" unique_id=946453708 instance=ExtResource("2_d5hba")]
+layout_mode = 2
+
+[node name="TeamSeparator" type="HSeparator" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer" unique_id=776985011]
+layout_mode = 2
+
+[node name="SelectedWarriorLabel" type="Label" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer" unique_id=1290765918]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
+theme_override_font_sizes/font_size = 22
+text = "No Warrior Selected"
+horizontal_alignment = 1
+
+[node name="StatsContainer" type="GridContainer" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer" unique_id=261283796]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+columns = 2
+
+[node name="HealthLabel" type="Label" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer/StatsContainer" unique_id=1667071232]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.6117647, 0.6392157, 0.6862745, 1)
+text = "Health"
+
+[node name="HealthValueLabel" type="Label" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer/StatsContainer" unique_id=1070494496]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
+horizontal_alignment = 2
+
+[node name="ArmorLabel" type="Label" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer/StatsContainer" unique_id=922217290]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.6117647, 0.6392157, 0.6862745, 1)
+text = "Armor"
+
+[node name="ArmorValueLabel" type="Label" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer/StatsContainer" unique_id=35461180]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
+horizontal_alignment = 2
+
+[node name="MovementLabel" type="Label" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer/StatsContainer" unique_id=939802051]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.6117647, 0.6392157, 0.6862745, 1)
+text = "Movement Range"
+
+[node name="MovementValueLabel" type="Label" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer/StatsContainer" unique_id=148205018]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
+horizontal_alignment = 2
+
+[node name="AttackRangeLabel" type="Label" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer/StatsContainer" unique_id=148762199]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.6117647, 0.6392157, 0.6862745, 1)
+text = "Attack Range"
+
+[node name="AttackRangeValueLabel" type="Label" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer/StatsContainer" unique_id=258805523]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
+horizontal_alignment = 2
+
+[node name="DamageLabel" type="Label" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer/StatsContainer" unique_id=1378451559]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.6117647, 0.6392157, 0.6862745, 1)
+text = "Attack Damage"
+
+[node name="DamageValueLabel" type="Label" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer/StatsContainer" unique_id=428205506]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
+horizontal_alignment = 2
+
+[node name="ActionSeparator" type="HSeparator" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer" unique_id=41064171]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="ActionContainer" type="VBoxContainer" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer" unique_id=1760988654]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MoveBtn" type="Button" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer/ActionContainer" unique_id=2140395457]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_j68fe")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_21s54")
+theme_override_styles/hover = SubResource("StyleBoxFlat_jsyt3")
+disabled = true
+toggle_mode = true
+text = "Move (1 AP)"
+
+[node name="AttackBtn" type="Button" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer/ActionContainer" unique_id=50928065]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_j68fe")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_21s54")
+theme_override_styles/hover = SubResource("StyleBoxFlat_jsyt3")
+disabled = true
+toggle_mode = true
+text = "Attack (2 AP)"
+
+[node name="EndTurnBtn" type="Button" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer/ActionContainer" unique_id=1655163876]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
+theme_override_colors/font_hover_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_vseic")
+theme_override_styles/hover = SubResource("StyleBoxFlat_d5hba")
+disabled = true
+text = "End Turn"
+
+[node name="LeaveBattleBtn" type="Button" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer/ActionContainer" unique_id=1408640208]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_7jayw")
+theme_override_styles/hover = SubResource("StyleBoxFlat_r53h1")
+text = "Leave Battle"
+
+[node name="StatusLabel" type="Label" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer" unique_id=2125658387]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6117647, 0.6392157, 0.6862745, 1)
+theme_override_font_sizes/font_size = 14
+text = "Select a warrior..."
+horizontal_alignment = 1
+autowrap_mode = 3

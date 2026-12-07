@@ -474,34 +474,34 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="ResultsPanel" type="PanelContainer" parent="ResultOverlay/CenterContainer" unique_id=1195797883]
+[node name="ResultPanel" type="PanelContainer" parent="ResultOverlay/CenterContainer" unique_id=1195797883]
 custom_minimum_size = Vector2(460, 260)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_c3d41")
 
-[node name="ResultsContainer" type="VBoxContainer" parent="ResultOverlay/CenterContainer/ResultsPanel" unique_id=474978314]
+[node name="ResultContainer" type="VBoxContainer" parent="ResultOverlay/CenterContainer/ResultPanel" unique_id=474978314]
 layout_mode = 2
 theme_override_constants/separation = 20
 alignment = 1
 
-[node name="ResultTitleLabel" type="Label" parent="ResultOverlay/CenterContainer/ResultsPanel/ResultsContainer" unique_id=207983588]
+[node name="ResultTitleLabel" type="Label" parent="ResultOverlay/CenterContainer/ResultPanel/ResultContainer" unique_id=207983588]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.63267106, 0.55290985, 0.36372477, 1)
 theme_override_font_sizes/font_size = 52
 text = "VICTORY!"
 horizontal_alignment = 1
 
-[node name="ResultMessageLabel" type="Label" parent="ResultOverlay/CenterContainer/ResultsPanel/ResultsContainer" unique_id=624559272]
+[node name="ResultMessageLabel" type="Label" parent="ResultOverlay/CenterContainer/ResultPanel/ResultContainer" unique_id=624559272]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6117647, 0.6392157, 0.6862745, 1)
 theme_override_font_sizes/font_size = 18
 text = "You are a true warrior!"
 horizontal_alignment = 1
 
-[node name="HSeparator" type="HSeparator" parent="ResultOverlay/CenterContainer/ResultsPanel/ResultsContainer" unique_id=1692626318]
+[node name="HSeparator" type="HSeparator" parent="ResultOverlay/CenterContainer/ResultPanel/ResultContainer" unique_id=1692626318]
 layout_mode = 2
 
-[node name="ReturnToMenuBtn" type="Button" parent="ResultOverlay/CenterContainer/ResultsPanel/ResultsContainer" unique_id=15741949]
+[node name="ReturnToMenuBtn" type="Button" parent="ResultOverlay/CenterContainer/ResultPanel/ResultContainer" unique_id=15741949]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20

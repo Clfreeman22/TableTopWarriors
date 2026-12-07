@@ -262,8 +262,8 @@ func draw_tile(x: int, y: int) -> void:
 
 	draw_rect(tile_rect, GRID_COLOR, false, 1.0)
 
-func is_reachable_tile(position: Vector2i) -> bool:
-	return reachable_tiles.has(position)
+func is_reachable_tile(tile_position: Vector2i) -> bool:
+	return reachable_tiles.has(tile_position)
 
 func set_attackable_tiles(tiles: Array[Vector2i]) -> void:
 	attackable_tiles = tiles
@@ -273,8 +273,8 @@ func clear_attackable_tiles() -> void:
 	attackable_tiles.clear()
 	queue_redraw()
 
-func is_attackable_tile(position: Vector2i) -> bool:
-	return attackable_tiles.has(position)
+func is_attackable_tile(tile_position: Vector2i) -> bool:
+	return attackable_tiles.has(tile_position)
 
 func draw_attack_highlights() -> void:
 	for tile in attackable_tiles:

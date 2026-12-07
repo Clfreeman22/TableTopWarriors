@@ -2,7 +2,7 @@
 
 TableTopWarriors is a multiplayer, turn-based tactical strategy game in which two players control teams of three unique characters. Players compete on a grid-based battlefield, strategically managing movement, attacks, positioning, and action points to eliminate the opposing team.
 
-The game uses an authoritative client-server architecture, with a server written in C and a planned graphical client developed using Godot.
+The game uses an client-server architecture, with a server written in C and a planned graphical client developed using Godot.
 
 ## Game Mechanics
 

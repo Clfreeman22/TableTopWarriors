@@ -18,6 +18,7 @@ const DEFAULT_BORDER_COLOR: Color = Color("#65758A")
 var character_slot: int = -1
 var alive: bool = false
 var card_style: StyleBoxFlat
+var health_fill_style: StyleBoxFlat
 
 @onready var character_portrait: TextureRect = $CardContainer/CharacterPortrait
 @onready var name_label: Label = $CardContainer/InfoContainer/NameHealthContainer/CharacterNameLabel
@@ -29,6 +30,9 @@ var card_style: StyleBoxFlat
 func _ready() -> void:
 	card_style = get_theme_stylebox("panel").duplicate() as StyleBoxFlat
 	add_theme_stylebox_override("panel", card_style)
+	
+	health_fill_style = health_bar.get_theme_stylebox("fill").duplicate() as StyleBoxFlat
+	health_bar.add_theme_stylebox_override("fill", health_fill_style)
 	
 func update_card(character: Dictionary) -> void:
 	if character.is_empty():
@@ -63,18 +67,13 @@ func update_card(character: Dictionary) -> void:
 func update_health_color() -> void:
 	var health_ratio: float = health_bar.value / health_bar.max_value
 
-	var fill_style: StyleBoxFlat = (
-		health_bar.get_theme_stylebox("fill").duplicate() as StyleBoxFlat
-	)
-
 	if health_ratio > 0.5:
-		fill_style.bg_color = Color("#6EB88B")
-	elif health_ratio > 25:
-		fill_style.bg_color = Color("#D6B36A")
+		health_fill_style.bg_color = Color("#6EB88B")
+	elif health_bar.value > 25:
+		health_fill_style.bg_color = Color("#D6B36A")
 	elif health_bar.value <= 25:
-		fill_style.bg_color = Color("#EF4444")
+		health_fill_style.bg_color = Color("#EF4444")
 
-	health_bar.add_theme_stylebox_override("fill", fill_style)
 
 func update_action_status(has_moved: bool, has_attacked: bool) -> void:
 	move_status_label.text = "Move"

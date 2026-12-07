@@ -78,8 +78,8 @@ func request_game_state() -> void:
 
 	state_request_pending = send_command("GET_STATE")
 
-func leave_room() -> void:
-	send_command("LEAVE_ROOM")
+func leave_room() -> bool:
+	return send_command("LEAVE_ROOM")
 
 func _process(delta: float) -> void:
 	tcp.poll()
@@ -145,14 +145,14 @@ func receive_data() -> void:
 func select_team(first: int, second: int, third: int) -> void:
 	send_command("SELECT_TEAM %d %d %d" % [first, second, third])
 
-func move_character(slot: int, x: int, y: int) -> void:
-	send_command("MOVE %d %d %d" % [slot, x, y])
+func move_character(slot: int, x: int, y: int) -> bool:
+	return send_command("MOVE %d %d %d" % [slot, x, y]) 
 
-func attack_character(attacker_slot: int, target_slot: int) -> void:
-	send_command("ATTACK %d %d" % [attacker_slot, target_slot])
+func attack_character(attacker_slot: int, target_slot: int) -> bool:
+	return send_command("ATTACK %d %d" % [attacker_slot, target_slot])
 
-func end_turn() -> void:
-	send_command("END_TURN")
+func end_turn() -> bool:
+	return send_command("END_TURN")
 
 func quit_game() -> void:
 	send_command("QUIT")

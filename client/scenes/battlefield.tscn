@@ -84,6 +84,9 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
+[sub_resource type="ButtonGroup" id="ButtonGroup_l6cm7"]
+allow_unpress = true
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vseic"]
 bg_color = Color(0.32941177, 0.2784314, 0.18431373, 1)
 border_width_left = 1
@@ -132,6 +135,34 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_c3d41"]
+content_margin_left = 24.0
+content_margin_top = 24.0
+content_margin_right = 24.0
+content_margin_bottom = 24.0
+bg_color = Color(0.16078432, 0.20784314, 0.28235295, 0.654902)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8392157, 0.7019608, 0.41568628, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ixbtv"]
+bg_color = Color(0.32941177, 0.2784314, 0.18431373, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [node name="Battlefield" type="Control" unique_id=70365279]
 layout_mode = 3
 anchors_preset = 15
@@ -141,7 +172,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_j68fe")
 
-[node name="ColorRect" type="ColorRect" parent="." unique_id=1376195352]
+[node name="Background" type="ColorRect" parent="." unique_id=1376195352]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -386,6 +417,7 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_21s54")
 theme_override_styles/hover = SubResource("StyleBoxFlat_jsyt3")
 disabled = true
 toggle_mode = true
+button_group = SubResource("ButtonGroup_l6cm7")
 text = "Move (1 AP)"
 
 [node name="AttackBtn" type="Button" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer/ActionContainer" unique_id=50928065]
@@ -397,6 +429,7 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_21s54")
 theme_override_styles/hover = SubResource("StyleBoxFlat_jsyt3")
 disabled = true
 toggle_mode = true
+button_group = SubResource("ButtonGroup_l6cm7")
 text = "Attack (2 AP)"
 
 [node name="EndTurnBtn" type="Button" parent="MainMargin/MainContainer/GameplayContainer/SidebarPanel/SidebarContainer/ActionContainer" unique_id=1655163876]
@@ -423,4 +456,59 @@ theme_override_colors/font_color = Color(0.6117647, 0.6392157, 0.6862745, 1)
 theme_override_font_sizes/font_size = 14
 text = "Select a warrior..."
 horizontal_alignment = 1
-autowrap_mode = 3
+
+[node name="ResultOverlay" type="ColorRect" parent="." unique_id=605847924]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.7019608)
+
+[node name="CenterContainer" type="CenterContainer" parent="ResultOverlay" unique_id=1523166814]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ResultsPanel" type="PanelContainer" parent="ResultOverlay/CenterContainer" unique_id=1195797883]
+custom_minimum_size = Vector2(460, 260)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_c3d41")
+
+[node name="ResultsContainer" type="VBoxContainer" parent="ResultOverlay/CenterContainer/ResultsPanel" unique_id=474978314]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="ResultTitleLabel" type="Label" parent="ResultOverlay/CenterContainer/ResultsPanel/ResultsContainer" unique_id=207983588]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.63267106, 0.55290985, 0.36372477, 1)
+theme_override_font_sizes/font_size = 52
+text = "VICTORY!"
+horizontal_alignment = 1
+
+[node name="ResultMessageLabel" type="Label" parent="ResultOverlay/CenterContainer/ResultsPanel/ResultsContainer" unique_id=624559272]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6117647, 0.6392157, 0.6862745, 1)
+theme_override_font_sizes/font_size = 18
+text = "You are a true warrior!"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="ResultOverlay/CenterContainer/ResultsPanel/ResultsContainer" unique_id=1692626318]
+layout_mode = 2
+
+[node name="ReturnToMenuBtn" type="Button" parent="ResultOverlay/CenterContainer/ResultsPanel/ResultsContainer" unique_id=15741949]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_ixbtv")
+text = "Return to Main Menu"
+
+[node name="LeaveBattleDialog" type="ConfirmationDialog" parent="." unique_id=270596128]
+title = "Leave Battle?"
+ok_button_text = "Leave"
+dialog_text = "You scared? Dont be a chicken."

@@ -99,6 +99,10 @@ func on_match_started() -> void:
 	status_label.add_theme_color_override(
 		"font_color", Color("#6EB88B")
 	)
+	
+	get_tree().change_scene_to_file(
+	"res://scenes/battlefield.tscn"
+	)
 
 func _on_character_selection_changed(character_id: int, selected: bool) -> void:
 	if team_submitted or submission_pending:

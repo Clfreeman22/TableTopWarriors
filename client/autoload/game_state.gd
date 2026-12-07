@@ -236,4 +236,14 @@ func print_state() -> void:
 	for character in characters:
 		print(character)
 
-	print("--- END GAME STATE ---")
+	print("--- END GAME STATE ---")	
+
+func get_character_at(x: int, y: int) -> Dictionary:
+	for character in characters:
+		if not character["alive"]:
+			continue
+
+		if character["x"] == x and character["y"] == y:
+			return character
+
+	return {}

@@ -61,7 +61,10 @@ static void *handle_client(void *arg)
         
         while ((n = rio_readlineb(&rio, buffer, MAXLINE)) > 0)
         {
-            printf("Session %" PRIu64 ": %s", session_id, buffer);
+            if (strncmp(buffer, "GET_STATE", 9) != 0)
+                {
+                    printf("Received: %s\n", buffer);
+                }
 
             Command command;
 

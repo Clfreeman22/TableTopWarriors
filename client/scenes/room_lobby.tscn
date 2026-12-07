@@ -58,7 +58,7 @@ grow_vertical = 2
 [node name="LobbyContainer" type="VBoxContainer" parent="CenterContainer" unique_id=1802425563]
 custom_minimum_size = Vector2(900, 0)
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 12
 
 [node name="TitleLabel" type="Label" parent="CenterContainer/LobbyContainer" unique_id=1999568286]
 layout_mode = 2
@@ -148,13 +148,6 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.89411765, 0.8352941, 0.69803923, 1)
 theme_override_font_sizes/font_size = 28
 text = "Select Your Warriors"
-horizontal_alignment = 1
-
-[node name="SelectionInstructionsLabel" type="Label" parent="CenterContainer/LobbyContainer" unique_id=345700405]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.6117647, 0.6392157, 0.6862745, 1)
-theme_override_font_sizes/font_size = 18
-text = "Choose 3 unique warriors"
 horizontal_alignment = 1
 
 [node name="CharacterSelectionContainer" type="HBoxContainer" parent="CenterContainer/LobbyContainer" unique_id=708142720]

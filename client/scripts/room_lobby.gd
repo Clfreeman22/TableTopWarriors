@@ -52,6 +52,14 @@ func _ready() -> void:
 	update_team_display()
 	update_character_cards()
 	
+	NetworkManager.game_state_received.connect(_on_game_state_received)
+	room_code_label.text = NetworkManager.room_code
+
+	update_player_status()
+
+func _on_game_state_received(_lines: PackedStringArray) -> void:
+	update_player_status()
+
 func _on_character_selection_changed(character_id: int, selected: bool) -> void:
 	if team_submitted or submission_pending:
 		update_character_cards()
@@ -102,3 +110,36 @@ func update_character_cards() -> void:
 		card.set_selection_enabled(
 			not selection_locked and (is_selected or not team_full)
 		)
+
+func update_player_status() -> void:
+	room_code_label.text = NetworkManager.room_code
+
+	player1_name_label.text = "Player 1"
+	player2_name_label.text = "Player 2"
+
+	if GameState.your_player == 0:
+		player1_name_label.text = "Player 1 (You)"
+	elif GameState.your_player == 1:
+		player2_name_label.text = "Player 2 (You)"
+
+	player1_status_label.text = "Connected"
+	player1_status_label.add_theme_color_override(
+		"font_color", Color("#6EB88B")
+	)
+
+	if GameState.room_status == GameState.RoomStatus.ROOM_WAITING:
+		player2_status_label.text = "Waiting for opponent..."
+		player2_status_label.add_theme_color_override(
+			"font_color", Color("#D6B36A")
+		)
+	else:
+		player2_status_label.text = "Connected"
+		player2_status_label.add_theme_color_override(
+			"font_color", Color("#6EB88B")
+		)
+
+	if GameState.team_ready[0]:
+		player1_status_label.text = "Ready for Battle"
+
+	if GameState.team_ready[1]:
+		player2_status_label.text = "Ready for Battle"

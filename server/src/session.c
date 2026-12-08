@@ -4,9 +4,17 @@
 
 void session_manager_init(SessionManager *manager)
 {
+    if (manager == NULL)
+        return;
+
     memset(manager, 0, sizeof(SessionManager));
 
     manager->next_session_id = 1;
+
+    for (int i = 0; i < MAX_SESSIONS; i++)
+    {
+        manager->sessions[i].connfd = -1;
+    }
 }
 
 uint64_t session_create(SessionManager *manager, int connfd)

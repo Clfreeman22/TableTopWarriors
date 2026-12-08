@@ -137,6 +137,15 @@ bool game_basic_attack(GameState *game,
     if (game->action_points < BASIC_ATTACK_AP_COST)
         return false;
 
+    // Validate character positions.
+    if (!board_in_bounds(attacker->position.x,
+                        attacker->position.y) ||
+        !board_in_bounds(target->position.x,
+                        target->position.y))
+    {
+        return false;
+    }
+    
     // Check Manhattan distance.
     int dx = abs(attacker->position.x - target->position.x);
     int dy = abs(attacker->position.y - target->position.y);

@@ -5,17 +5,116 @@
 #include "room.h"
 #include "command_handler.h"
 
+#include <sys/time.h>
+#include <time.h>
 #include <inttypes.h>
 #include <errno.h>
 #include <stdlib.h>
+#include <stdbool.h>
 
 #define SERVER_PORT "5000"
+#define RECEIVE_TIMEOUT_SECONDS 120
+#define SEND_TIMEOUT_SECONDS 10
+#define MAX_CONNECTIONS MAX_SESSIONS
+#define MAX_COMMANDS_PER_SECOND 20
 
 static SessionManager session_manager;
 static pthread_mutex_t session_mutex = PTHREAD_MUTEX_INITIALIZER;
 
 static RoomManager room_manager;
 static pthread_mutex_t room_mutex = PTHREAD_MUTEX_INITIALIZER;
+
+static int active_connections = 0;
+static pthread_mutex_t connection_mutex = PTHREAD_MUTEX_INITIALIZER;
+
+typedef struct
+{
+    struct timespec window_start;
+    unsigned int command_count;
+} RateLimiter;
+
+static bool configure_client_socket(int connfd)
+{
+    struct timeval receive_timeout = {
+        .tv_sec = RECEIVE_TIMEOUT_SECONDS,
+        .tv_usec = 0
+    };
+
+    struct timeval send_timeout = {
+        .tv_sec = SEND_TIMEOUT_SECONDS,
+        .tv_usec = 0
+    };
+
+    if (setsockopt(connfd, SOL_SOCKET, SO_RCVTIMEO,
+                   &receive_timeout,
+                   sizeof(receive_timeout)) < 0)
+    {
+        perror("setsockopt SO_RCVTIMEO");
+        return false;
+    }
+
+    if (setsockopt(connfd, SOL_SOCKET, SO_SNDTIMEO,
+                   &send_timeout,
+                   sizeof(send_timeout)) < 0)
+    {
+        perror("setsockopt SO_SNDTIMEO");
+        return false;
+    }
+
+    return true;
+}
+
+static bool reserve_connection(void)
+{
+    pthread_mutex_lock(&connection_mutex);
+
+    if (active_connections >= MAX_CONNECTIONS)
+    {
+        pthread_mutex_unlock(&connection_mutex);
+        return false;
+    }
+
+    active_connections++;
+
+    pthread_mutex_unlock(&connection_mutex);
+
+    return true;
+}
+
+static void release_connection(void)
+{
+    pthread_mutex_lock(&connection_mutex);
+
+    active_connections--;
+
+    pthread_mutex_unlock(&connection_mutex);
+}
+
+static bool check_rate_limit(RateLimiter *limiter)
+{
+    struct timespec now;
+
+    if (clock_gettime(CLOCK_MONOTONIC, &now) != 0)
+        return false;
+
+    double elapsed =
+        (double)(now.tv_sec - limiter->window_start.tv_sec) +
+        (double)(now.tv_nsec - limiter->window_start.tv_nsec)
+        / 1000000000.0;
+
+    if (elapsed >= 1.0)
+    {
+        limiter->window_start = now;
+        limiter->command_count = 0;
+    }
+
+    if (limiter->command_count >= MAX_COMMANDS_PER_SECOND)
+        return false;
+
+    limiter->command_count++;
+
+    return true;
+}
 
 static void *handle_client(void *arg)
 {
@@ -28,6 +127,7 @@ static void *handle_client(void *arg)
     char buffer[MAXLINE];
     ssize_t n;
     uint64_t session_id;
+    RateLimiter limiter = {0};
 
     // Create a new player session.
     pthread_mutex_lock(&session_mutex);
@@ -44,6 +144,7 @@ static void *handle_client(void *arg)
         rio_writen(connfd, response, strlen(response));
 
         close(connfd);
+        release_connection();
         return NULL;
     }
 
@@ -61,10 +162,19 @@ static void *handle_client(void *arg)
         
         while ((n = rio_readlineb(&rio, buffer, MAXLINE)) > 0)
         {
-            if (strncmp(buffer, "GET_STATE", 9) != 0)
+            if (!check_rate_limit(&limiter))
                 {
-                    printf("Received: %s\n", buffer);
+                    fprintf(stderr,
+                            "Rate limit exceeded (session=%" PRIu64 ")\n",
+                            session_id);
+
+                    char response[] = "ERROR RATE_LIMIT_EXCEEDED\n";
+
+                    rio_writen(connfd, response, strlen(response));
+
+                    break;
                 }
+            
 
             Command command;
 
@@ -141,7 +251,43 @@ static void *handle_client(void *arg)
 
     close(connfd);
 
+    release_connection();
+
     return NULL;
+}
+
+static bool handle_accept_error(int error)
+{
+    switch (error)
+    {
+        case EINTR:
+        case ECONNABORTED:
+        case EPROTO:
+        case ENETDOWN:
+        case ENETUNREACH:
+        case EHOSTUNREACH:
+        case ENOPROTOOPT:
+        case EHOSTDOWN:
+        case ENONET:
+        case EOPNOTSUPP:
+            return true;
+
+        case EMFILE:
+        case ENFILE:
+        case ENOBUFS:
+        case ENOMEM:
+            fprintf(stderr, "Temporary resource shortage: %s\n",
+                    strerror(error));
+
+            sleep(1);
+            return true;
+
+        default:
+            fprintf(stderr, "Fatal accept error: %s\n",
+                    strerror(error));
+
+            return false;
+    }
 }
 
 int main(void)
@@ -151,6 +297,8 @@ int main(void)
     socklen_t clientlen;
     struct sockaddr_storage clientaddr;
     pthread_t tid;
+
+    setvbuf(stdout, NULL, _IOLBF, 0);
 
     // Prevent a disconnected client from terminating the server.
     Signal(SIGPIPE, SIG_IGN);
@@ -178,14 +326,33 @@ int main(void)
         *connfd = accept(listenfd, (struct sockaddr *)&clientaddr, &clientlen);
 
         if (*connfd < 0)
+            {
+                int error = errno;
+
+                free(connfd);
+
+                if (handle_accept_error(error))
+                    continue;
+
+                break;
+            }
+
+        if (!configure_client_socket(*connfd))
         {
+            close(*connfd);
             free(connfd);
+            continue;
+        }
 
-            if (errno == EINTR)
-                continue;
+        if (!reserve_connection())
+        {
+            char response[] = "ERROR SERVER_FULL\n";
 
-            perror("accept");
-            break;
+            send(*connfd, response, strlen(response), MSG_DONTWAIT);
+
+            close(*connfd);
+            free(connfd);
+            continue;
         }
 
         int rc = pthread_create(&tid, NULL, handle_client, connfd);
@@ -196,6 +363,8 @@ int main(void)
 
             close(*connfd);
             free(connfd);
+
+            release_connection();
         }
     }
 

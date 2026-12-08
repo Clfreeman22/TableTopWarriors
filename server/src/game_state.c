@@ -375,6 +375,11 @@ bool game_move_character(GameState *game, int player_index, int character_index,
         return false;
     }
 
+    if (player_index < 0 || player_index >= MAX_PLAYERS)
+    {
+        return false;
+    }
+
     if (player_index != game->current_player)
     {
         return false;

@@ -19,6 +19,7 @@ signal room_left
 const SERVER_HOST: String = "127.0.0.1"
 const SERVER_PORT: int = 5000
 const STATE_POLL_INTERVAL: float = 0.5
+const HEARTBEAT_INTERVAL: float = 30.0
 
 var tcp: StreamPeerTCP = StreamPeerTCP.new()
 var previous_status: int = StreamPeerTCP.STATUS_NONE
@@ -29,6 +30,7 @@ var receiving_state: bool = false
 var state_lines: PackedStringArray = PackedStringArray()
 var state_poll_elapsed: float = 0.0
 var state_request_pending: bool = false
+var heartbeat_elapsed: float = 0.0
 
 func _ready() -> void:
 	connect_to_server()
@@ -54,6 +56,21 @@ func join_room(code: String) -> void:
 		return
 
 	send_command("JOIN_ROOM " + code)
+
+func poll_heartbeat(delta: float) -> void:
+	if tcp.get_status() != StreamPeerTCP.STATUS_CONNECTED:
+		heartbeat_elapsed = 0.0
+		return
+
+	if session_id == 0:
+		heartbeat_elapsed = 0.0
+		return
+
+	heartbeat_elapsed += delta
+
+	if heartbeat_elapsed >= HEARTBEAT_INTERVAL:
+		heartbeat_elapsed = 0.0
+		send_command("PING")
 
 func poll_game_state(delta: float) -> void:
 	if room_code.is_empty():
@@ -122,6 +139,9 @@ func _process(delta: float) -> void:
 	if status == StreamPeerTCP.STATUS_CONNECTED:
 		receive_data()
 		poll_game_state(delta)
+		poll_heartbeat(delta)
+	else:
+		heartbeat_elapsed = 0.0
 
 func receive_data() -> void:
 	var available: int = tcp.get_available_bytes()
@@ -170,7 +190,7 @@ func send_command(command: String) -> bool:
 		print("Failed to send command: ", error)
 		return false
 
-	if command != "GET_STATE":
+	if command != "GET_STATE" and command != "PING":
 		print("Sent: ", command)
 
 	return true
@@ -195,7 +215,8 @@ func handle_message(message: String) -> void:
 
 		return
 
-	print("Received: ", message)
+	if message != "PONG":
+		print("Received: ", message)
 
 	var parts: PackedStringArray = message.split(" ", false)
 
@@ -212,7 +233,7 @@ func handle_message(message: String) -> void:
 				send_command("PING")
 
 		"PONG":
-			print("Ping successful!")
+			pass
 
 		"ERROR":
 			state_request_pending = false

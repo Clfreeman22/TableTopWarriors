@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-#define MAX_SESSIONS 50
+#define MAX_SESSIONS 64
 
 typedef struct
 {

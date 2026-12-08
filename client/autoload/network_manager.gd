@@ -16,7 +16,7 @@ signal turn_ended(current_player: int)
 signal match_finished(winner: int)
 signal room_left
 
-const SERVER_HOST: String = "127.0.0.1"
+const SERVER_HOST: String = "67.207.82.131"
 const SERVER_PORT: int = 5000
 const STATE_POLL_INTERVAL: float = 0.5
 const HEARTBEAT_INTERVAL: float = 30.0

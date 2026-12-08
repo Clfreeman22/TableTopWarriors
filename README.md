@@ -1,99 +1,58 @@
 # TableTopWarriors
 
-TableTopWarriors is a multiplayer, turn-based tactical strategy game in which two players control teams of three unique characters. Players compete on a grid-based battlefield, strategically managing movement, attacks, positioning, and action points to eliminate the opposing team.
+TableTopWarriors is a multiplayer, turn-based strategy game in which two players control teams of three warriors. Defeat your opponent's warriors and claim victory!
 
-The game uses an client-server architecture, with a server written in C and a planned graphical client developed using Godot.
 
-## Game Mechanics
+## Game Rules
 
-- Two-player multiplayer matches
-- Private rooms with randomly generated six-character room codes
-- 16 x 16 battlefield with obstacles
-- Three characters per player
-- Five unique character classes
-- Randomly selected starting player
-- Six action points per turn
-- Movement costs one action point
-- Attacks cost two action points
-- Each character can move and attack once per turn
-- Armor reduces incoming damage and decreases when attacked
-- Walls and living characters obstruct movement and line of sight
-- Victory is achieved by eliminating the opposing team
-- Disconnecting during an active match results in a forfeit
+- Three warriors per player.
+- Starting Player is random.
+- Six action points per turn.
+- Movement costs one action point.
+- Attacking costs two action points.
+- Attacks are only allowed in straight lines.
+- Walls and Warriors block attacks and movement.
+- Each warrior can move and attack once per turn.
+- Eliminate all opposing warriors to win.
+
 
 ## Characters
 
 | Character | Health | Armor | Movement Range | Attack Range | Damage |
 |---|---:|---:|---:|---:|---:|
-| Rock | 150 | 5 | 3 | 2 | 20 |
+| The Rock | 150 | 5 | 3 | 2 | 20 |
 | Cloud | 90 | 1 | 6 | 5 | 15 |
-| Dodgeball | 100 | 2 | 5 | 7 | 25 |
+| Patches | 100 | 2 | 5 | 7 | 25 |
 | WytheGuy | 110 | 3 | 4 | 4 | 20 |
-| Zombie | 130 | 2 | 3 | 1 | 30 |
+| Zombie Bill | 130 | 2 | 3 | 1 | 30 |
 
-## Technology Stack
+## How to Play
 
-| Component | Technology |
-|---|---|
-| Server | C17 |
-| Client | Godot 4 / GDScript (planned) |
-| Networking | TCP sockets |
-| Concurrency | POSIX threads and mutexes |
-| Network I/O | CS:APP |
-| Build System | CMake and Make |
-| Testing | CTest |
+- Launch TableTopWarriors.
+- Create a room and share the room code with a friend.
+- Have your friend join using the room code.
+- Each player selects three warriors.
+- Start the battle.
+- Move and attack strategically to eliminate the opposing team.
 
-## Server Architecture
+## Download and Play
 
-The server maintains the game state and validates all player actions.
+Download the latest version from the GitHub Releases page.
 
-The server is divided into independent modules:
+## Windows Installation
 
-| Module | Responsibility |
-|---|---|
-| main | Server initialization, connections, and client threads |
-| command_handler | Command processing and server responses |
-| room | Room creation, membership, and lifecycle management |
-| session | Client session management |
-| protocol | Command parsing, validation, and state serialization |
-| game_state | Board, characters, movement, and turn management |
-| pathfinding | Movement validation and shortest-path calculation |
-| combat | Attack validation, damage, armor, and victory conditions |
-| csapp | Networking and robust I/O utilities |
+Download the Windows ZIP file.
+Extract the contents to a folder.
+Launch TableTopWarriors.exe.
 
-## Project Structure
+## Linux Installation
 
-```text
-TableTopWarriors/
-├── client/
-├── server/
-│   ├── include/
-│   │   ├── combat.h
-│   │   ├── command_handler.h
-│   │   ├── csapp.h
-│   │   ├── game_state.h
-│   │   ├── pathfinding.h
-│   │   ├── protocol.h
-│   │   ├── room.h
-│   │   └── session.h
-│   ├── src/
-│   │   ├── combat.c
-│   │   ├── command_handler.c
-│   │   ├── csapp.c
-│   │   ├── game_state.c
-│   │   ├── main.c
-│   │   ├── pathfinding.c
-│   │   ├── protocol.c
-│   │   ├── room.c
-│   │   └── session.c
-│   ├── tests/
-│   │   ├── test_combat.c
-│   │   ├── test_game_state.c
-│   │   ├── test_protocol.c
-│   │   ├── test_room.c
-│   │   └── test_session.c
-│   └── CMakeLists.txt
-├── .gitignore
-├── Makefile
-└── README.md
-```
+Download the Linux ZIP file.
+Extract the contents.
+Open a terminal in the extracted folder.
+Grant executable permissions and launch the game:
+
+chmod +x TableTopWarriors.x86_64
+./TableTopWarriors.x86_64
+
+# Version 0.1.0 — Alpha

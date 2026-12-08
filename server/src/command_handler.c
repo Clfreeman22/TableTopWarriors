@@ -216,10 +216,16 @@ bool handle_command(int connfd, uint64_t session_id, const Command *command, Roo
             int character_index;
             Position destination;
 
-            // Parse command arguments.
-            if (!parse_int(command->arguments[0], &character_index) ||
-                !parse_int(command->arguments[1], &destination.x) ||
-                !parse_int(command->arguments[2], &destination.y))
+            // Parse and validate command arguments.
+        if (!parse_int(command->arguments[0], &character_index) ||
+            !parse_int(command->arguments[1], &destination.x) ||
+            !parse_int(command->arguments[2], &destination.y) ||
+            character_index < 0 ||
+            character_index >= TEAM_SIZE ||
+            destination.x < 0 ||
+            destination.x >= BOARD_WIDTH ||
+            destination.y < 0 ||
+            destination.y >= BOARD_HEIGHT)
             {
                 response = "ERROR INVALID_ARGUMENTS\n";
                 break;
@@ -241,14 +247,18 @@ bool handle_command(int connfd, uint64_t session_id, const Command *command, Roo
             {
                 int player_index = room_get_player_index(room, session_id);
 
-                if (game_move_character(&room->game, player_index, character_index, destination))
-                {
-                    response = "MOVE_SUCCESS\n";
-                }
+                if (player_index < 0 || player_index >= MAX_PLAYERS)
+                    {
+                        response = "ERROR NOT_IN_ROOM\n";
+                    }
+                else if (game_move_character(&room->game, player_index, character_index, destination))
+                    {
+                        response = "MOVE_SUCCESS\n";
+                    }
                 else
-                {
-                    response = "ERROR INVALID_MOVE\n";
-                }
+                    {
+                        response = "ERROR INVALID_MOVE\n";
+                    }
             }
 
             pthread_mutex_unlock(room_mutex);
@@ -262,7 +272,11 @@ bool handle_command(int connfd, uint64_t session_id, const Command *command, Roo
             int target_index;
 
             if (!parse_int(command->arguments[0], &attacker_index) ||
-                !parse_int(command->arguments[1], &target_index))
+                !parse_int(command->arguments[1], &target_index) ||
+                attacker_index < 0 ||
+                attacker_index >= TEAM_SIZE ||
+                target_index < 0 ||
+                target_index >= TEAM_SIZE)
             {
                 response = "ERROR INVALID_ARGUMENTS\n";
                 break;
@@ -284,7 +298,7 @@ bool handle_command(int connfd, uint64_t session_id, const Command *command, Roo
             {
                 int player_index = room_get_player_index(room, session_id);
 
-                if (player_index == -1)
+                if (player_index < 0 || player_index >= MAX_PLAYERS)
                 {
                     response = "ERROR NOT_IN_ROOM\n";
                 }

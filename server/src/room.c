@@ -491,6 +491,19 @@ bool room_leave(RoomManager *manager, Room *room, uint64_t session_id)
         return true;
     }
 
+    // Preserve the match result when a player leaves
+    // after the match has finished.
+    if (room->status == ROOM_FINISHED)
+    {
+        room->players[player_index].session_id = 0;
+        room->players[player_index].connected = false;
+        room->game.players[player_index].session_id = 0;
+
+        room->player_count = 1;
+
+        return true;
+    }
+
     // Move the remaining player into the host slot.
     room->players[0] = room->players[opponent_index];
 

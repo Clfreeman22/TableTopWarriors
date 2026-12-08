@@ -125,6 +125,25 @@ bool protocol_parse(const char *message, Command *command)
     return true;
 }
 
+static bool protocol_validate_room_code(const char *code)
+{
+    if (code == NULL || strlen(code) != ROOM_CODE_LENGTH)
+        return false;
+
+    for (size_t i = 0; i < ROOM_CODE_LENGTH; i++)
+    {
+        char c = code[i];
+
+        if (!((c >= 'A' && c <= 'Z') ||
+              (c >= '0' && c <= '9')))
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 // Validates the number of arguments for each command type.
 // Returns true if the command is valid, false otherwise.
 bool protocol_validate(const Command *command)
@@ -144,7 +163,7 @@ bool protocol_validate(const Command *command)
             return command->argument_count == 0;
 
         case CMD_JOIN_ROOM:
-            return command->argument_count == 1;
+            return command->argument_count == 1 && protocol_validate_room_code(command->arguments[0]);
 
         case CMD_ATTACK:
             return command->argument_count == 2;
@@ -206,7 +225,7 @@ bool protocol_serialize_state(const Room *room, uint64_t session_id, char *buffe
     // Identify the requesting player.
     int player_index = room_get_player_index(room, session_id);
 
-    if (player_index == -1)
+    if (player_index < 0 || player_index >= MAX_PLAYERS)
     {
         return false;
     }

@@ -55,4 +55,4 @@ Grant executable permissions and launch the game:
 chmod +x TableTopWarriors.x86_64
 ./TableTopWarriors.x86_64
 
-# Version 0.1.0 — Alpha
+# Version 0.1.1 — Alpha
